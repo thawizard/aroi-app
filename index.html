@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFDF9" />
+  <title>Aroi! – Familien-Kochbuch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFFDF9;
+      --surface: #FFFFFF;
+      --surface-soft: #FFF7F0;
+      --text: #2F2A26;
+      --muted: #766D66;
+      --border: #F0E6DC;
+
+      --peach: #FF9E7D;
+      --peach-bg: #FFF0E9;
+      --peach-text: #B84A27;
+
+      --mint: #6CC496;
+      --mint-bg: #E6F8EE;
+      --mint-text: #1F6E47;
+
+      --lemon: #F4C44E;
+      --lemon-bg: #FFF7DC;
+      --lemon-text: #8C6200;
+
+      --sky: #7CB9F0;
+      --sky-bg: #EAF4FF;
+      --sky-text: #1C5B96;
+
+      --lavender: #A794F0;
+      --lavender-bg: #F1EDFF;
+      --lavender-text: #563FA3;
+
+      --rose: #F28BA8;
+      --rose-bg: #FFEBF1;
+      --rose-text: #AD2E52;
+
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 4px 14px rgba(130, 95, 65, 0.07);
+      --shadow-md: 0 10px 30px rgba(130, 95, 65, 0.11);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Nunito", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 8% 4%, rgba(255, 229, 217, 0.55) 0, transparent 34%),
+        radial-gradient(circle at 92% 8%, rgba(216, 243, 220, 0.5) 0, transparent 32%),
+        radial-gradient(circle at 82% 88%, rgba(234, 228, 255, 0.45) 0, transparent 34%);
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 253, 249, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #FFB59E, #FFD98E);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 4px 12px rgba(255, 158, 125, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--peach-text);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: #F7EFE7;
+      padding: 4px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FF9E7D, #F58465);
+      color: #FFF;
+      box-shadow: 0 5px 15px rgba(245, 132, 101, 0.34);
+    }
+    .btn-primary:hover { box-shadow: 0 7px 18px rgba(245, 132, 101, 0.44); }
+
+    .btn-mint {
+      background: linear-gradient(135deg, #6CC496, #4EAD7D);
+      color: #FFF;
+      box-shadow: 0 5px 15px rgba(78, 173, 125, 0.3);
+    }
+
+    .btn-soft {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-soft:hover { background: var(--surface-soft); }
+
+    .btn-danger {
+      background: var(--rose-bg);
+      color: var(--rose-text);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 72px;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: var(--sky-bg);
+      color: var(--sky-text);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    /* Search & Filter Bar */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 13px 18px 13px 44px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-box input:focus { border-color: var(--peach); }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      pointer-events: none;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip.active {
+      background: var(--peach-bg);
+      border-color: var(--peach);
+      color: var(--peach-text);
+    }
+
+    /* Recipe Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 185px;
+      background: linear-gradient(135deg, var(--peach-bg), var(--lemon-bg));
+      overflow: hidden;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-placeholder {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 54px;
+    }
+
+    .card-cat-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: "Fredoka", "Noto Sans Thai", sans-serif;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .card-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      margin-top: auto;
+      padding-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .meta-pill {
+      background: var(--surface-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Recipe Detail View */
+    .detail-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .detail-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .detail-hero {
+      position: relative;
+      max-height: 340px;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--peach-bg), var(--mint-bg));
+    }
+
+    .detail-hero img {
+      width: 100%;
+      height: 310px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-header {
+      padding: 22px 24px 16px;
+      border-bottom: 1.5px dashed var(--border);
+    }
+
+    .detail-title {
+      margin: 0 0 6px;
+      font-family: "Fredoka", "Noto Sans Thai", sans-serif;
+      font-size: clamp(24px, 4vw, 32px);
+      line-height: 1.18;
+    }
+
+    .detail-sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .stat-box.mint { background: var(--mint-bg); color: var(--mint-text); }
+    .stat-box.lemon { background: var(--lemon-bg); color: var(--lemon-text); }
+    .stat-box.sky { background: var(--sky-bg); color: var(--sky-text); }
+    .stat-box.lavender { background: var(--lavender-bg); color: var(--lavender-text); }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.8;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(250px, 340px) 1fr;
+      gap: 24px;
+      padding: 24px;
+    }
+
+    @media (max-width: 780px) {
+      .detail-grid { grid-template-columns: 1fr; padding: 18px; }
+      .detail-header { padding: 18px; }
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-family: "Fredoka", "Noto Sans Thai", sans-serif;
+      font-size: 20px;
+    }
+
+    /* Portion Scaler */
+    .scaler {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--lemon-bg);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--lemon-text);
+    }
+
+    .scaler button {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: #FFF;
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Ingredients List */
+    .ing-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ing-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #FFFAF5;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .ing-item.checked {
+      opacity: 0.55;
+      text-decoration: line-through;
+      background: #F6F6F6;
+    }
+
+    .ing-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--peach);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFF;
+    }
+
+    .ing-item.checked .ing-check {
+      background: var(--mint);
+      border-color: var(--mint);
+    }
+
+    .ing-amt {
+      font-weight: 800;
+      color: var(--peach-text);
+      white-space: nowrap;
+    }
+
+    /* Steps List */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      transition: border-color 0.15s;
+    }
+
+    .step-card.has-hot { border-left: 5px solid var(--peach); }
+    .step-card.has-sharp { border-left: 5px solid var(--rose); }
+    .step-card.has-kid:not(.has-hot):not(.has-sharp) { border-left: 5px solid var(--mint); }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .step-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--peach-bg);
+      color: var(--peach-text);
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .badge-kid { background: var(--mint-bg); color: var(--mint-text); }
+    .badge-adult { background: var(--lavender-bg); color: var(--lavender-text); }
+    .badge-hot { background: var(--peach-bg); color: var(--peach-text); }
+    .badge-sharp { background: var(--rose-bg); color: var(--rose-text); }
+    .badge-appliance { background: var(--lemon-bg); color: var(--lemon-text); }
+
+    .step-text {
+      margin: 0;
+      font-size: 15px;
+      color: #3C3530;
+    }
+
+    /* Step Photos Strip (like PDF) */
+    .step-photos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      padding: 0 24px 24px;
+    }
+
+    .step-photo-item {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .step-photo-item img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .step-photo-caption {
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Cook Mode Overlay */
+    .cook-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #FFFDF9;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    .cook-header {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .cook-progress {
+      max-width: 820px;
+      width: 100%;
+      margin: 12px auto 0;
+      height: 10px;
+      background: #F2E8DF;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cook-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mint), var(--peach));
+      transition: width 0.25s ease;
+    }
+
+    .cook-body {
+      max-width: 820px;
+      width: 100%;
+      margin: auto;
+      padding: 24px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .cook-step-counter {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .cook-step-title {
+      font-family: "Fredoka", "Noto Sans Thai", sans-serif;
+      font-size: clamp(26px, 5vw, 38px);
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .cook-step-text {
+      font-size: clamp(20px, 3.6vw, 27px);
+      line-height: 1.55;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .cook-timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--lemon-bg);
+      color: var(--lemon-text);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 18px;
+      align-self: flex-start;
+    }
+
+    .cook-footer {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1.5px solid var(--border);
+    }
+
+    .cook-footer .btn {
+      flex: 1;
+      padding: 14px 18px;
+      font-size: 16px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(47, 42, 38, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 720px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      padding: 22px;
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: "Fredoka", "Noto Sans Thai", sans-serif;
+      font-size: 23px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #FFFDFB;
+      color: var(--text);
+      outline: none;
+    }
+
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--peach);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+
+    .candidate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .candidate-img {
+      width: 100%;
+      height: 78px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.14s, border-color 0.14s;
+    }
+
+    .candidate-img.selected {
+      border-color: var(--peach);
+      transform: scale(0.97);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: var(--text);
+      color: #FFF;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.45);
+      border-top-color: #FFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none !important; }
+
+    /* Print / PDF 1-Page Recipe Sheet */
+    @media print {
+      body { background: #FFF !important; }
+      .topbar, .detail-nav, .scaler, .no-print, .toast, .modal-backdrop, .cook-overlay {
+        display: none !important;
+      }
+      .container { max-width: 100%; padding: 0; margin: 0; }
+      .detail-card { border: none; box-shadow: none; }
+      .detail-hero { max-height: 180px; }
+      .detail-hero img { height: 180px; }
+      .detail-header { padding: 12px 0; }
+      .detail-grid {
+        grid-template-columns: 230px 1fr !important;
+        gap: 18px;
+        padding: 12px 0;
+      }
+      .step-card { break-inside: avoid; padding: 8px 10px; margin-bottom: 6px; }
+      .ing-item { padding: 4px 6px; border: none; background: transparent; }
+      .step-photos { padding: 8px 0 0; }
+      .step-photo-item img { height: 95px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" title="Startseite">
+        <div class="brand-icon">🍳</div>
+        <div>
+          <div class="brand-title">Aroi!</div>
+          <div class="brand-sub" id="brandSub">Unser Familien-Kochbuch</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn" data-lang="de">🇩🇪 DE</button>
+          <button class="lang-btn" data-lang="en">🇬🇧 EN</button>
+          <button class="lang-btn" data-lang="th">🇹🇭 TH</button>
+        </div>
+        <button class="btn btn-primary" id="openAddBtn">✨ <span data-i18n="addRecipe">Rezept hinzufügen</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="modeBanner" class="status-banner hidden"></div>
+
+    <!-- Home Grid View -->
+    <section id="homeView">
+      <div class="controls">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="searchInput" placeholder="Rezept oder Zutat suchen..." />
+        </div>
+        <div class="chips" id="categoryChips"></div>
+      </div>
+      <div class="grid" id="recipeGrid"></div>
+    </section>
+
+    <!-- Recipe Detail View -->
+    <section id="detailView" class="hidden"></section>
+  </main>
+
+  <!-- Cook Mode Overlay -->
+  <div id="cookOverlay" class="cook-overlay hidden"></div>
+
+  <!-- Add / Import / Edit Modal -->
+  <div id="addModal" class="modal-backdrop hidden"></div>
+
+  <!-- PIN Modal (when FAMILY_PIN is active on Cloudflare) -->
+  <div id="pinModal" class="modal-backdrop hidden"></div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. UI TRANSLATIONS (DE / EN / TH) — App Title stays "Aroi!" in all 3
+    // =========================================================================
+    const I18N = {
+      de: {
+        brandSub: "Unser Familien-Kochbuch",
+        addRecipe: "Rezept hinzufügen",
+        searchPlaceholder: "Rezept oder Zutat suchen...",
+        all: "Alle",
+        baking: "🍪 Backen & Süßes",
+        main: "🍝 Hauptgerichte",
+        thai: "🍜 Thai-Küche",
+        breakfast: "🥞 Frühstück",
+        snacks: "🍓 Snacks",
+        back: "← Alle Rezepte",
+        cookMode: "👨‍🍳 Koch-Modus",
+        printPdf: "🖨️ PDF / Drucken",
+        edit: "✏️ Bearbeiten",
+        delete: "🗑️ Löschen",
+        confirmDelete: "Dieses Rezept wirklich löschen?",
+        prepTime: "Vorbereitung",
+        cookTime: "Back-/Kochzeit",
+        ovenTemp: "Ofen",
+        yield: "Menge",
+        min: "Min.",
+        ingredients: "Zutaten",
+        steps: "Schritt für Schritt",
+        safety: {
+          kid: "👩‍🍳 Selbst machbar",
+          adult: "👨‍👩‍👧‍👦 Mit Mama/Papa",
+          hot: "🔥 Achtung heiß!",
+          sharp: "🔪 Vorsicht scharf!",
+          appliance: "⚡ Elektrogerät"
+        },
+        stepOf: (a, b) => `Schritt ${a} von ${b}`,
+        prev: "← Zurück",
+        next: "Weiter →",
+        done: "🎉 Fertig gekocht!",
+        close: "Schließen",
+        wakeOn: "☀️ Display bleibt an",
+        startTimer: "⏱️ Timer starten",
+        stopTimer: "⏸️ Pause",
+        resetTimer: "↺",
+        timerDone: "⏰ Klingeling! Zeit ist um!",
+        emptySearch: "Keine Rezepte gefunden. Probier ein anderes Wort oder füge ein neues Rezept hinzu!",
+        importTitle: "Neues Rezept für Aroi!",
+        editTitle: "Rezept bearbeiten",
+        magicLabel: "Link oder Rezept-Text einfügen",
+        magicPlaceholder: "Einfach einen Rezept-Link (https://...) ODER kopierten Text hier einfügen...",
+        magicBtn: "✨ Automatisch auslesen & übersetzen (DE/EN/TH)",
+        magicWorking: "KI liest aus & übersetzt in 3 Sprachen...",
+        manualBtn: "Oder manuell bearbeiten",
+        saveBtn: "💾 Rezept speichern",
+        saving: "Speichere...",
+        savedToast: "✅ Rezept gespeichert!",
+        deletedToast: "🗑️ Rezept gelöscht",
+        imageSection: "Titelbild",
+        imageUrlLabel: "Bild-URL (oder unten auswählen / suchen)",
+        searchPhotoBtn: "🔎 Online nach Foto suchen",
+        uploadPhotoBtn: "📷 Eigenes Foto",
+        pinTitle: "Familien-PIN für Aroi!",
+        pinDesc: "Bitte gib eure Familien-PIN ein, um das private Kochbuch zu öffnen.",
+        pinBtn: "Öffnen",
+        pinWrong: "Die PIN stimmt leider nicht.",
+        demoBanner: "Lokal / Demo-Modus: Änderungen werden in diesem Browser gespeichert. Sobald die App auf Cloudflare Pages läuft, werden Rezepte automatisch in eurem privaten GitHub-Repo gespeichert."
+      },
+      en: {
+        brandSub: "Our Family Cookbook",
+        addRecipe: "Add Recipe",
+        searchPlaceholder: "Search recipe or ingredient...",
+        all: "All",
+        baking: "🍪 Baking & Sweets",
+        main: "🍝 Main Dishes",
+        thai: "🍜 Thai Food",
+        breakfast: "🥞 Breakfast",
+        snacks: "🍓 Snacks",
+        back: "← All Recipes",
+        cookMode: "👨‍🍳 Cook Mode",
+        printPdf: "🖨️ PDF / Print",
+        edit: "✏️ Edit",
+        delete: "🗑️ Delete",
+        confirmDelete: "Really delete this recipe?",
+        prepTime: "Prep Time",
+        cookTime: "Cook Time",
+        ovenTemp: "Oven",
+        yield: "Yield",
+        min: "mins",
+        ingredients: "Ingredients",
+        steps: "Step by Step",
+        safety: {
+          kid: "👩‍🍳 Kid-friendly",
+          adult: "👨‍👩‍👧‍👦 With an adult",
+          hot: "🔥 Careful: Hot!",
+          sharp: "🔪 Careful: Sharp!",
+          appliance: "⚡ Electric tool"
+        },
+        stepOf: (a, b) => `Step ${a} of ${b}`,
+        prev: "← Back",
+        next: "Next →",
+        done: "🎉 All done!",
+        close: "Close",
+        wakeOn: "☀️ Screen stays awake",
+        startTimer: "⏱️ Start Timer",
+        stopTimer: "⏸️ Pause",
+        resetTimer: "↺",
+        timerDone: "⏰ Ding! Time's up!",
+        emptySearch: "No recipes found. Try another search or add a new recipe!",
+        importTitle: "New Recipe for Aroi!",
+        editTitle: "Edit Recipe",
+        magicLabel: "Paste a recipe link or text",
+        magicPlaceholder: "Paste any recipe URL (https://...) OR copied recipe text here...",
+        magicBtn: "✨ Auto-import & translate (DE/EN/TH)",
+        magicWorking: "Reading & translating into 3 languages...",
+        manualBtn: "Or edit manually",
+        saveBtn: "💾 Save Recipe",
+        saving: "Saving...",
+        savedToast: "✅ Recipe saved!",
+        deletedToast: "🗑️ Recipe deleted",
+        imageSection: "Cover Photo",
+        imageUrlLabel: "Image URL (or pick / search below)",
+        searchPhotoBtn: "🔎 Search photo online",
+        uploadPhotoBtn: "📷 Upload photo",
+        pinTitle: "Family PIN for Aroi!",
+        pinDesc: "Enter your family PIN to unlock the private cookbook.",
+        pinBtn: "Unlock",
+        pinWrong: "Incorrect PIN, please try again.",
+        demoBanner: "Local / Demo Mode: Changes are saved in this browser. Once deployed on Cloudflare Pages, recipes sync automatically with your private GitHub repo."
+      },
+      th: {
+        brandSub: "ตำราอาหารครอบครัวของเรา",
+        addRecipe: "เพิ่มสูตรอาหาร",
+        searchPlaceholder: "ค้นหาเมนูหรือวัตถุดิบ...",
+        all: "ทั้งหมด",
+        baking: "🍪 เบเกอรี่และของหวาน",
+        main: "🍝 อาหารจานหลัก",
+        thai: "🍜 อาหารไทย",
+        breakfast: "🥞 อาหารเช้า",
+        snacks: "🍓 ของว่าง",
+        back: "← เมนูทั้งหมด",
+        cookMode: "👨‍🍳 โหมดทำอาหาร",
+        printPdf: "🖨️ พิมพ์ / PDF",
+        edit: "✏️ แก้ไข",
+        delete: "🗑️ ลบ",
+        confirmDelete: "ต้องการลบสูตรอาหารนี้ใช่ไหม?",
+        prepTime: "เตรียมของ",
+        cookTime: "เวลาทำ",
+        ovenTemp: "อุณหภูมิเตาอบ",
+        yield: "จำนวน",
+        min: "นาที",
+        ingredients: "วัตถุดิบ",
+        steps: "วิธีทำทีละขั้นตอน",
+        safety: {
+          kid: "👩‍🍳 เด็กทำเองได้",
+          adult: "👨‍👩‍👧‍👦 ทำกับผู้ใหญ่",
+          hot: "🔥 ระวังร้อน!",
+          sharp: "🔪 ระวังของมีคม!",
+          appliance: "⚡ เครื่องใช้ไฟฟ้า"
+        },
+        stepOf: (a, b) => `ขั้นตอนที่ ${a} จาก ${b}`,
+        prev: "← ย้อนกลับ",
+        next: "ถัดไป →",
+        done: "🎉 ทำเสร็จแล้ว!",
+        close: "ปิด",
+        wakeOn: "☀️ หน้าจอไม่ดับ",
+        startTimer: "⏱️ จับเวลา",
+        stopTimer: "⏸️ หยุด",
+        resetTimer: "↺",
+        timerDone: "⏰ หมดเวลาแล้วจ้า!",
+        emptySearch: "ไม่พบสูตรอาหาร ลองค้นหาคำอื่นหรือเพิ่มเมนูใหม่ได้เลย!",
+        importTitle: "เพิ่มสูตรใหม่ใน Aroi!",
+        editTitle: "แก้ไขสูตรอาหาร",
+        magicLabel: "วางลิงก์หรือข้อความสูตรอาหาร",
+        magicPlaceholder: "วางลิงก์เว็บสูตรอาหาร (https://...) หรือก๊อปปี้ข้อความมาวางที่นี่...",
+        magicBtn: "✨ อ่านสูตรและแปล 3 ภาษาอัตโนมัติ",
+        magicWorking: "กำลังอ่านและแปลเป็น 3 ภาษา...",
+        manualBtn: "หรือกรอกเอง",
+        saveBtn: "💾 บันทึกสูตร",
+        saving: "กำลังบันทึก...",
+        savedToast: "✅ บันทึกสูตรเรียบร้อย!",
+        deletedToast: "🗑️ ลบสูตรเรียบร้อย",
+        imageSection: "รูปหน้าปก",
+        imageUrlLabel: "ลิงก์รูปภาพ (หรือเลือก / ค้นหาด้านล่าง)",
+        searchPhotoBtn: "🔎 ค้นหารูปออนไลน์",
+        uploadPhotoBtn: "📷 อัปโหลดรูปเอง",
+        pinTitle: "รหัสผ่านครอบครัว Aroi!",
+        pinDesc: "กรอกรหัส PIN ของครอบครัวเพื่อเปิดสมุดสูตรอาหารส่วนตัว",
+        pinBtn: "เข้าใช้งาน",
+        pinWrong: "รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง",
+        demoBanner: "โหมดทดลองใช้งานในเครื่อง: ข้อมูลจะเก็บไว้ในเบราว์เซอร์นี้ เมื่อขึ้น Cloudflare Pages แล้วจะซิงก์กับ GitHub ส่วนตัวอัตโนมัติ"
+      }
+    };
+
+    // Fallback starter recipes when opened locally without Cloudflare Functions
+    const FALLBACK_RECIPES = [{"id": "christmas-cookies-vanilla", "category": "baking", "image": "https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1000&q=80", "stepImages": [{"url": "https://images.unsplash.com/photo-1607920591413-4ec007e70023?auto=format&fit=crop&w=600&q=80", "caption": {"de": "Ausrollen & Ausstechen", "en": "Roll & cut shapes", "th": "รีดแป้งและกดพิมพ์"}}, {"url": "https://images.unsplash.com/photo-1481391032119-d89fee407e44?auto=format&fit=crop&w=600&q=80", "caption": {"de": "Goldgelb backen", "en": "Bake until pale golden", "th": "อบจนสีเหลืองทองอ่อน"}}, {"url": "https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=600&q=80", "caption": {"de": "Abkühlen & Verzieren", "en": "Cool & decorate", "th": "พักให้เย็นและตกแต่ง"}}], "prepMinutes": 25, "cookMinutes": 10, "ovenTemp": "180°C / 160°C Umluft", "servings": 40, "servingsUnit": {"de": "Plätzchen", "en": "cookies", "th": "ชิ้น"}, "sourceUrl": "", "title": {"de": "Weihnachtsplätzchen (Vanille-Ausstechplätzchen)", "en": "Christmas Cookies (Vanilla Sugar Cookies)", "th": "คุกกี้คริสต์มาส (คุกกี้เนยวานิลลา)"}, "subtitle": {"de": "Klassische Vanille-Plätzchen, die beim Backen perfekt in Form bleiben – ganz ohne Kühlzeit!", "en": "Classic cut-out vanilla biscuits that hold sharp edges with no chill time.", "th": "คุกกี้เนยวานิลลาสุดคลาสสิก อบแล้วทรงสวยคมชัด ไม่ต้องแช่แป้งให้เสียเวลา!"}, "ingredients": [{"amount": 225, "unit": {"de": "g", "en": "g", "th": "กรัม"}, "name": {"de": "weiche Butter (ungesalzen, Raumtemperatur)", "en": "unsalted butter, softened", "th": "เนยจืดนิ่ม (อุณหภูมิห้อง)"}}, {"amount": 200, "unit": {"de": "g", "en": "g", "th": "กรัม"}, "name": {"de": "feiner Zucker (ca. 1 Cup)", "en": "caster / superfine sugar (1 cup)", "th": "น้ำตาลทรายละเอียด (1 ถ้วยตวง)"}}, {"amount": 1.5, "unit": {"de": "TL", "en": "tsp", "th": "ช้อนชา"}, "name": {"de": "Vanilleextrakt", "en": "vanilla extract", "th": "กลิ่นวานิลลา"}}, {"amount": 1, "unit": {"de": "Stück", "en": "large", "th": "ฟอง"}, "name": {"de": "Ei (Größe L, 55–60 g)", "en": "egg (55–60 g)", "th": "ไข่ไก่เบอร์ใหญ่ (55–60 กรัม)"}}, {"amount": 375, "unit": {"de": "g", "en": "g", "th": "กรัม"}, "name": {"de": "Weizenmehl (Type 405, ca. 3 Cups) + etwas zum Ausrollen", "en": "plain / all-purpose flour (3 cups), plus extra for dusting", "th": "แป้งสาลีอเนกประสงค์ (3 ถ้วยตวง) + แป้งนวลสำหรับโรย"}}, {"amount": 0.75, "unit": {"de": "TL", "en": "tsp", "th": "ช้อนชา"}, "name": {"de": "Backpulver", "en": "baking powder", "th": "ผงฟู"}}, {"amount": 0.25, "unit": {"de": "TL", "en": "tsp", "th": "ช้อนชา"}, "name": {"de": "Salz (weglassen bei gesalzener Butter)", "en": "salt (omit if using salted butter)", "th": "เกลือป่น (ไม่ต้องใส่ถ้าใช้เนยเค็ม)"}}], "steps": [{"title": {"de": "Vorbereiten", "en": "Prep", "th": "เตรียมเตาอบ"}, "text": {"de": "Backofen auf 180 °C Ober-/Unterhitze (160 °C Umluft) vorheizen. Zwei Backbleche mit Backpapier auslegen.", "en": "Preheat the oven to 180°C (160°C fan). Line 2 baking sheets with parchment paper.", "th": "วอร์มเตาอบที่ 180°C (ไฟพัดลม 160°C) แล้วปูกระดาษไขลงบนถาดอบ 2 ถาด"}, "safety": ["hot", "adult"], "timerMinutes": 0}, {"title": {"de": "Butter & Zucker cremig rühren", "en": "Cream butter & sugar", "th": "ตีเนยกับน้ำตาล"}, "text": {"de": "Weiche Butter und Zucker in eine große Schüssel geben und mit dem Handrührgerät ca. 1 Minute auf mittlerer Stufe schön cremig rühren.", "en": "Beat softened butter and sugar in a large bowl on medium speed for about 1 minute until creamy.", "th": "ใส่เนยนิ่มและน้ำตาลลงในชามใหญ่ ใช้เครื่องตีมือถือตีด้วยความเร็วกลางประมาณ 1 นาทีจนเนียนเป็นครีม"}, "safety": ["appliance", "kid"], "timerMinutes": 1}, {"title": {"de": "Ei & Vanille dazu", "en": "Add wet ingredients", "th": "ใส่ไข่และวานิลลา"}, "text": {"de": "Ei aufschlagen (am besten erst in eine kleine Tasse, damit keine Schale reinrutscht!) und zusammen mit dem Vanilleextrakt unterrühren.", "en": "Crack the egg (into a small cup first to check for shells!) and beat it in together with the vanilla extract until smooth.", "th": "ตอกไข่ใส่ถ้วยเล็กก่อนเพื่อเช็กเปลือกไข่ แล้วเทลงไปพร้อมกลิ่นวานิลลา ตีให้เข้ากันดี"}, "safety": ["appliance", "kid"], "timerMinutes": 0}, {"title": {"de": "Trockene Zutaten mischen", "en": "Mix dry ingredients", "th": "ใส่แป้งและผงฟู"}, "text": {"de": "Mehl, Backpulver und Salz dazugeben. Erst ganz langsam rühren, damit es keine Mehlwolke gibt! Dann mixen, bis der Teig krümelig zusammenhält.", "en": "Add flour, baking powder, and salt. Start mixing slowly to avoid a flour cloud, then beat until the dough turns clumpy.", "th": "ใส่แป้ง ผงฟู และเกลือ เริ่มตีช้าๆ ก่อนเพื่อไม่ให้แป้งฟุ้ง แล้วค่อยๆ ตีต่อจนแป้งจับตัวเป็นก้อนร่วนๆ"}, "safety": ["appliance", "kid"], "timerMinutes": 0}, {"title": {"de": "Teig formen", "en": "Shape the dough", "th": "ปั้นและแบ่งแป้ง"}, "text": {"de": "Arbeitsfläche leicht mit Mehl bestäuben, Teig darauf geben, kurz mit den Händen zusammendrücken, halbieren und zu 2 flachen Scheiben formen.", "en": "Dust the work surface with flour, turn out the dough, pat it together, cut in half, and shape into 2 flat discs.", "th": "โรยแป้งนวลบนโต๊ะ เทแป้งโดว์ลงไป นวดเบาๆ ให้รวมเป็นก้อน แบ่งครึ่งแล้วกดเป็นแผ่นกลมแบน 2 ชิ้น"}, "safety": ["kid"], "timerMinutes": 0}, {"title": {"de": "Ausrollen", "en": "Roll out", "th": "รีดแป้ง"}, "text": {"de": "Teig mit dem Nudelholz ausrollen: ca. 3 mm dünn für knusprige Plätzchen oder 6 mm dick für schön weiche Plätzchen. Bei Bedarf etwas Mehl drüberstäuben.", "en": "Roll out the dough: 3 mm thick for crispier cookies, or 6 mm thick for softer cookies. Dust lightly with flour so it doesn't stick.", "th": "ใช้ไม้คลึงแป้งรีดให้หนาประมาณ 3 มม. (ถ้าชอบกรอบ) หรือ 6 มม. (ถ้าชอบนุ่ม) โรยแป้งนวลนิดหน่อยไม่ให้ติดโต๊ะ"}, "safety": ["kid"], "timerMinutes": 0}, {"title": {"de": "Ausstechen", "en": "Cut shapes", "th": "กดพิมพ์รูปสวยๆ"}, "text": {"de": "Mit Ausstechformen Tannenbäume, Sterne oder Glocken ausstechen und vorsichtig aufs Backblech legen. Übrigen Teig kurz kühl stellen.", "en": "Press out trees, stars, or bells with cookie cutters and transfer carefully to the lined trays. Keep extra dough cool while baking.", "th": "ใช้พิมพ์กดเป็นรูปต้นคริสต์มาส ดาว หรือระฆัง แล้วค่อยๆ แซะวางบนถาดอบ แป้งส่วนที่เหลือพักไว้ในตู้เย็นก่อนได้"}, "safety": ["kid"], "timerMinutes": 0}, {"title": {"de": "Backen", "en": "Bake", "th": "นำเข้าอบ"}, "text": {"de": "10 Minuten backen (nach 5 Minuten die beiden Bleche tauschen). Die Plätzchen sind fertig, wenn die Ränder ganz zart goldgelb werden. Ofenhandschuhe anziehen!", "en": "Bake for 10 minutes, swapping the trays halfway. They're done when the edges turn pale golden. Always wear oven mitts!", "th": "อบประมาณ 10 นาที (สลับถาดบน-ล่างตอนครบ 5 นาที) สุกเมื่อขอบเริ่มเป็นสีเหลืองทองอ่อน อย่าลืมใส่ถุงมือกันร้อนนะ!"}, "safety": ["hot", "adult"], "timerMinutes": 10}, {"title": {"de": "Abkühlen & Verzieren", "en": "Cool & decorate", "th": "พักให้เย็นและตกแต่ง"}, "text": {"de": "Plätzchen auf dem Blech komplett abkühlen lassen – dabei werden sie erst richtig fest. Danach pur naschen oder bunt mit Zuckerguss verzieren!", "en": "Let the cookies cool completely on the trays so they firm up. Enjoy plain or decorate with colourful icing!", "th": "ปล่อยให้คุกกี้เย็นสนิทบนถาดเพื่อให้เซ็ตตัวกรอบอร่อย จากนั้นจะกินเลยหรือแต่งหน้าด้วยไอซิ่งสีสวยๆ ก็สนุก!"}, "safety": ["kid"], "timerMinutes": 10}]}, {"id": "banana-pancakes", "category": "breakfast", "image": "https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1000&q=80", "stepImages": [], "prepMinutes": 10, "cookMinutes": 12, "ovenTemp": "", "servings": 4, "servingsUnit": {"de": "Portionen", "en": "servings", "th": "ที่"}, "sourceUrl": "", "title": {"de": "Fluffige Bananen-Pfannkuchen", "en": "Fluffy Banana Pancakes", "th": "แพนเค้กกล้วยหอมเนื้อนุ่ม"}, "subtitle": {"de": "Super schnell gemacht, natürlich süß durch reife Bananen und perfekt fürs Wochenende.", "en": "Quick to make, naturally sweet with ripe bananas, and awesome for weekend mornings.", "th": "ทำง่าย รวดเร็ว หวานธรรมชาติจากกล้วยหอมสุก อร่อยฟินสำหรับเช้าวันหยุด"}, "ingredients": [{"amount": 2, "unit": {"de": "Stück", "en": "ripe", "th": "ลูก"}, "name": {"de": "reife Bananen", "en": "ripe bananas", "th": "กล้วยหอมสุก"}}, {"amount": 2, "unit": {"de": "Stück", "en": "large", "th": "ฟอง"}, "name": {"de": "Eier", "en": "eggs", "th": "ไข่ไก่"}}, {"amount": 150, "unit": {"de": "ml", "en": "ml", "th": "มล."}, "name": {"de": "Milch oder Hafermilch", "en": "milk or oat milk", "th": "นมสดหรือนมข้าวโอ๊ต"}}, {"amount": 150, "unit": {"de": "g", "en": "g", "th": "กรัม"}, "name": {"de": "Weizenmehl", "en": "all-purpose flour", "th": "แป้งสาลีอเนกประสงค์"}}, {"amount": 1, "unit": {"de": "TL", "en": "tsp", "th": "ช้อนชา"}, "name": {"de": "Backpulver", "en": "baking powder", "th": "ผงฟู"}}, {"amount": 1, "unit": {"de": "EL", "en": "tbsp", "th": "ช้อนโต๊ะ"}, "name": {"de": "Butter oder Öl für die Pfanne", "en": "butter or oil for the pan", "th": "เนยหรือน้ำมันสำหรับทอด"}}], "steps": [{"title": {"de": "Bananen zerdrücken", "en": "Mash the bananas", "th": "บดกล้วยหอม"}, "text": {"de": "Bananen schälen, in eine Schüssel legen und mit einer Gabel richtig schön fein zerdrücken, bis ein glatter Brei entsteht.", "en": "Peel the bananas, place in a bowl, and mash thoroughly with a fork until smooth.", "th": "ปอกเปลือกกล้วยหอม ใส่ชามแล้วใช้ส้อมบดให้ละเอียดจนเนียนเป็นเนื้อเดียวกัน"}, "safety": ["kid"], "timerMinutes": 0}, {"title": {"de": "Teig anrühren", "en": "Whisk the batter", "th": "ผสมแป้งแพนเค้ก"}, "text": {"de": "Eier und Milch dazugeben und mit dem Schneebesen verrühren. Dann Mehl und Backpulver unterrühren, bis keine Klümpchen mehr da sind.", "en": "Add eggs and milk and whisk well. Stir in flour and baking powder until smooth with no lumps.", "th": "ใส่ไข่และนมลงไปตีให้เข้ากัน จากนั้นใส่แป้งและผงฟู คนเบาๆ จนเนียนไม่มีเม็ดแป้ง"}, "safety": ["kid"], "timerMinutes": 0}, {"title": {"de": "Ausbacken", "en": "Cook in the pan", "th": "ทอดในกระทะ"}, "text": {"de": "Etwas Butter in einer Pfanne bei mittlerer Hitze schmelzen. Pro Pfannkuchen 2 EL Teig hineingeben. Wenn kleine Blasen aufsteigen (nach ca. 2 Min.), vorsichtig wenden und nochmal 1–2 Min. braten.", "en": "Melt a little butter in a pan over medium heat. Spoon 2 tbsp batter per pancake. When bubbles appear (about 2 mins), flip carefully and cook 1–2 mins more.", "th": "ละลายเนยในกระทะด้วยไฟกลาง ตักแป้งหยอดชิ้นละ 2 ช้อนโต๊ะ พอมีฟองอากาศผุดขึ้น (ประมาณ 2 นาที) ค่อยๆ พลิกกลับด้านแล้วทอดต่ออีก 1–2 นาที"}, "safety": ["hot", "adult"], "timerMinutes": 2}]}, {"id": "khao-pad-kai", "category": "thai", "image": "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=1000&q=80", "stepImages": [], "prepMinutes": 15, "cookMinutes": 10, "ovenTemp": "", "servings": 4, "servingsUnit": {"de": "Portionen", "en": "servings", "th": "จาน"}, "sourceUrl": "", "title": {"de": "Khao Pad (Thailändischer Gebratener Reis)", "en": "Khao Pad (Thai Egg Fried Rice)", "th": "ข้าวผัดไข่สไตล์ครอบครัว"}, "subtitle": {"de": "Mild, aromatisch und ruckzuck aus gekochtem Reis vom Vortag gezaubert.", "en": "Mild, fragrant, and whipped up fast using leftover jasmine rice.", "th": "หอมอร่อย กลมกล่อม ไม่เผ็ด ทำง่ายสุดๆ ด้วยข้าวสวยแช่เย็น"}, "ingredients": [{"amount": 500, "unit": {"de": "g", "en": "g", "th": "กรัม"}, "name": {"de": "gekochter Jasminreis (am besten vom Vortag)", "en": "cooked jasmine rice (day-old works best)", "th": "ข้าวสวยหอมมะลิ (ข้าวแช่เย็นจะร่วนสวย)"}}, {"amount": 3, "unit": {"de": "Stück", "en": "large", "th": "ฟอง"}, "name": {"de": "Eier", "en": "eggs", "th": "ไข่ไก่"}}, {"amount": 1, "unit": {"de": "Stück", "en": "medium", "th": "หัว"}, "name": {"de": "Karotte (in kleine Würfel)", "en": "carrot (diced small)", "th": "แครอทหั่นเต๋าเล็ก"}}, {"amount": 3, "unit": {"de": "Stück", "en": "stalks", "th": "ต้น"}, "name": {"de": "Frühlingszwiebeln", "en": "spring onions", "th": "ต้นหอมซอย"}}, {"amount": 2, "unit": {"de": "Zehen", "en": "cloves", "th": "กลีบ"}, "name": {"de": "Knoblauch", "en": "garlic", "th": "กระเทียมสับ"}}, {"amount": 2, "unit": {"de": "EL", "en": "tbsp", "th": "ช้อนโต๊ะ"}, "name": {"de": "helle Sojasauce", "en": "light soy sauce", "th": "ซีอิ๊วขาว"}}, {"amount": 1, "unit": {"de": "EL", "en": "tbsp", "th": "ช้อนโต๊ะ"}, "name": {"de": "Austernsauce (optional)", "en": "oyster sauce (optional)", "th": "ซอสหอยนางรม (ใส่หรือไม่ใส่ก็ได้)"}}, {"amount": 2, "unit": {"de": "EL", "en": "tbsp", "th": "ช้อนโต๊ะ"}, "name": {"de": "Pflanzenöl", "en": "vegetable oil", "th": "น้ำมันพืช"}}], "steps": [{"title": {"de": "Gemüse schneiden & Sauce mischen", "en": "Chop veggies & mix sauce", "th": "หั่นผักและเตรียมซอส"}, "text": {"de": "Karotte schälen und in kleine Würfel schneiden, Frühlingszwiebeln in Ringe schneiden, Knoblauch fein hacken. Sojasauce und Austernsauce in einer kleinen Schüssel bereitstellen.", "en": "Peel and dice the carrot, slice the spring onions, and mince the garlic. Mix soy sauce and oyster sauce in a small bowl so everything is ready.", "th": "ปอกและหั่นแครอทเป็นเต๋าเล็ก ซอยต้นหอม สับกระเทียม แล้วผสมซีอิ๊วขาวกับซอสหอยนางรมเตรียมไว้ในถ้วยเล็ก"}, "safety": ["sharp", "kid"], "timerMinutes": 0}, {"title": {"de": "Knoblauch & Eier anbraten", "en": "Fry garlic & eggs", "th": "เจียวกระเทียมและผัดไข่"}, "text": {"de": "Öl im Wok oder einer großen Pfanne erhitzen. Knoblauch und Karottenwürfel 2 Minuten anbraten. Alles an den Rand schieben, Eier hineinschlagen und kurz zu Rührei stocken lassen.", "en": "Heat oil in a wok or large pan. Stir-fry garlic and carrots for 2 minutes. Push to the side, crack in the eggs, and scramble lightly.", "th": "ตั้งกระทะใส่น้ำมันให้ร้อน ผัดกระเทียมกับแครอทประมาณ 2 นาที ดันไว้ข้างกระทะ ตอกไข่ลงไปยีพอสุก"}, "safety": ["hot", "adult"], "timerMinutes": 2}, {"title": {"de": "Reis & Sauce schwenken", "en": "Toss rice & sauce", "th": "ผัดข้าวและปรุงรส"}, "text": {"de": "Reis und Saucen-Mix dazugeben und 3–4 Minuten kräftig rühren, bis der Reis schön locker und heiß ist. Zum Schluss die Frühlingszwiebeln untermischen und mit Gurkenscheiben & Limette servieren!", "en": "Add the rice and sauce mix, stir-frying vigorously for 3–4 minutes until hot and fluffy. Toss in the spring onions at the end and serve with cucumber slices and lime!", "th": "ใส่ข้าวสวยและซอสที่เตรียมไว้ ผัดคลุกเคล้าไฟแรงประมาณ 3–4 นาทีจนข้าวร้อนและหอม ปิดท้ายด้วยต้นหอมซอย เสิร์ฟคู่แตงกวาและมะนาว!"}, "safety": ["hot", "adult"], "timerMinutes": 4}]}];
+
+    // =========================================================================
+    // 2. APP STATE
+    // =========================================================================
+    const state = {
+      lang: localStorage.getItem("aroi_lang") || "de",
+      pin: localStorage.getItem("aroi_pin") || "",
+      backendLive: false,
+      recipes: [],
+      category: "all",
+      search: "",
+      activeRecipeId: null,
+      portionScale: 1,
+      checkedIngs: new Set(),
+      cookStepIdx: 0,
+      wakeLock: null,
+      timerInterval: null,
+      timerSecondsLeft: 0,
+      timerRunning: false
+    };
+
+    const t = () => I18N[state.lang] || I18N.de;
+    const tr = (obj) => {
+      if (!obj) return "";
+      if (typeof obj === "string") return obj;
+      return obj[state.lang] || obj.de || obj.en || obj.th || "";
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    function formatAmount(val) {
+      if (val === null || val === undefined || isNaN(val)) return "";
+      const rounded = Math.round(val * 100) / 100;
+      const fracMap = { 0.25: "¼", 0.5: "½", 0.75: "¾", 0.33: "⅓", 0.67: "⅔" };
+      const whole = Math.floor(rounded);
+      const frac = Math.round((rounded - whole) * 100) / 100;
+      if (fracMap[frac]) {
+        return whole > 0 ? `${whole}${fracMap[frac]}` : fracMap[frac];
+      }
+      return rounded % 1 === 0 ? String(rounded) : rounded.toFixed(1).replace(".", state.lang === "de" ? "," : ".");
+    }
+
+    // =========================================================================
+    // 3. API & DATA LOADING (Cloudflare Pages Functions + Local Fallback)
+    // =========================================================================
+    function apiHeaders() {
+      const headers = { "Content-Type": "application/json" };
+      if (state.pin) headers["X-Family-Pin"] = state.pin;
+      return headers;
+    }
+
+    async function loadRecipes() {
+      try {
+        const res = await fetch("/api/recipes", { headers: apiHeaders() });
+        if (res.status === 401) {
+          state.backendLive = true;
+          openPinModal(false);
+          return;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok && Array.isArray(data.recipes)) {
+            state.backendLive = true;
+            state.recipes = data.recipes;
+            document.getElementById("modeBanner").classList.add("hidden");
+            render();
+            return;
+          }
+        }
+      } catch {
+        // Fallback to localStorage / demo data
+      }
+
+      state.backendLive = false;
+      const savedLocal = localStorage.getItem("aroi_local_recipes");
+      state.recipes = savedLocal ? JSON.parse(savedLocal) : structuredClone(FALLBACK_RECIPES);
+      const banner = document.getElementById("modeBanner");
+      banner.textContent = t().demoBanner;
+      banner.classList.remove("hidden");
+      render();
+    }
+
+    async function saveRecipeToStore(recipe) {
+      if (state.backendLive) {
+        const res = await fetch("/api/save", {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ recipe })
+        });
+        if (res.status === 401) {
+          openPinModal(true);
+          throw new Error(t().pinWrong);
+        }
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message || "Speicherfehler");
+        state.recipes = data.recipes;
+      } else {
+        const idx = state.recipes.findIndex((r) => r.id === recipe.id);
+        if (idx >= 0) state.recipes[idx] = recipe;
+        else state.recipes.unshift(recipe);
+        localStorage.setItem("aroi_local_recipes", JSON.stringify(state.recipes));
+      }
+    }
+
+    async function deleteRecipeFromStore(id) {
+      if (state.backendLive) {
+        const res = await fetch(`/api/save?id=${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: apiHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message || "Löschfehler");
+        state.recipes = data.recipes;
+      } else {
+        state.recipes = state.recipes.filter((r) => r.id !== id);
+        localStorage.setItem("aroi_local_recipes", JSON.stringify(state.recipes));
+      }
+    }
+
+    // =========================================================================
+    // 4. PIN MODAL
+    // =========================================================================
+    function openPinModal(showError) {
+      const modal = document.getElementById("pinModal");
+      modal.innerHTML = `
+        <div class="modal" style="max-width:420px; text-align:center;">
+          <div style="font-size:44px; margin-bottom:6px;">🔐</div>
+          <h2 class="modal-title" style="margin-bottom:6px;">${escapeHtml(t().pinTitle)}</h2>
+          <p style="color:var(--muted); margin-top:0;">${escapeHtml(t().pinDesc)}</p>
+          <div class="field">
+            <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN" style="text-align:center; font-size:20px; letter-spacing:0.2em;" />
+          </div>
+          ${showError ? `<p style="color:var(--rose-text); font-weight:700; margin-top:0;">${escapeHtml(t().pinWrong)}</p>` : ""}
+          <button class="btn btn-primary" id="pinSubmitBtn" style="width:100%;">${escapeHtml(t().pinBtn)}</button>
+        </div>
+      `;
+      modal.classList.remove("hidden");
+      const input = document.getElementById("pinInput");
+      input.focus();
+      const submit = async () => {
+        state.pin = input.value.trim();
+        localStorage.setItem("aroi_pin", state.pin);
+        modal.classList.add("hidden");
+        await loadRecipes();
+      };
+      document.getElementById("pinSubmitBtn").onclick = submit;
+      input.onkeydown = (e) => { if (e.key === "Enter") submit(); };
+    }
+
+    // =========================================================================
+    // 5. RENDERING: HEADER, HOME GRID, DETAIL VIEW
+    // =========================================================================
+    function updateStaticI18n() {
+      document.documentElement.lang = state.lang;
+      document.getElementById("brandSub").textContent = t().brandSub;
+      document.getElementById("searchInput").placeholder = t().searchPlaceholder;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (t()[key]) el.textContent = t()[key];
+      });
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === state.lang);
+      });
+      if (!state.backendLive) {
+        document.getElementById("modeBanner").textContent = t().demoBanner;
+      }
+    }
+
+    function render() {
+      updateStaticI18n();
+      if (state.activeRecipeId) {
+        document.getElementById("homeView").classList.add("hidden");
+        document.getElementById("detailView").classList.remove("hidden");
+        renderDetail();
+      } else {
+        document.getElementById("detailView").classList.add("hidden");
+        document.getElementById("homeView").classList.remove("hidden");
+        renderHome();
+      }
+    }
+
+    function renderHome() {
+      const cats = ["all", "baking", "main", "thai", "breakfast", "snacks"];
+      const chipsEl = document.getElementById("categoryChips");
+      chipsEl.innerHTML = cats
+        .map((c) => `<button class="chip ${state.category === c ? "active" : ""}" data-cat="${c}">${escapeHtml(t()[c])}</button>`)
+        .join("");
+      chipsEl.querySelectorAll(".chip").forEach((btn) => {
+        btn.onclick = () => {
+          state.category = btn.dataset.cat;
+          renderHome();
+        };
+      });
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.recipes.filter((r) => {
+        if (state.category !== "all" && r.category !== state.category) return false;
+        if (!q) return true;
+        const hay = [
+          r.title?.de, r.title?.en, r.title?.th,
+          r.subtitle?.de, r.subtitle?.en, r.subtitle?.th,
+          ...(r.ingredients || []).flatMap((i) => [i.name?.de, i.name?.en, i.name?.th])
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      const grid = document.getElementById("recipeGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:42px 16px; color:var(--muted); font-weight:700;">${escapeHtml(t().emptySearch)}</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((r) => {
+        const totalMin = (Number(r.prepMinutes) || 0) + (Number(r.cookMinutes) || 0);
+        const kidCount = (r.steps || []).filter((s) => (s.safety || []).includes("kid")).length;
+        return `
+          <article class="card" data-id="${escapeHtml(r.id)}">
+            <div class="card-img-wrap">
+              ${r.image
+                ? `<img class="card-img" src="${escapeHtml(r.image)}" alt="${escapeHtml(tr(r.title))}" loading="lazy" />`
+                : `<div class="card-placeholder">🍽️</div>`}
+              <span class="card-cat-badge">${escapeHtml(t()[r.category] || r.category)}</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${escapeHtml(tr(r.title))}</h3>
+              <p class="card-sub">${escapeHtml(tr(r.subtitle))}</p>
+              <div class="card-meta">
+                ${totalMin ? `<span class="meta-pill">⏱️ ${totalMin} ${escapeHtml(t().min)}</span>` : ""}
+                <span class="meta-pill">🍽️ ${r.servings || 4} ${escapeHtml(tr(r.servingsUnit))}</span>
+                ${kidCount ? `<span class="meta-pill" style="background:var(--mint-bg); color:var(--mint-text);">👩‍🍳 ${kidCount}</span>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".card").forEach((card) => {
+        card.onclick = () => {
+          state.activeRecipeId = card.dataset.id;
+          state.portionScale = 1;
+          state.checkedIngs = new Set();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          render();
+        };
+      });
+    }
+
+    function renderBadges(safetyArr) {
+      const list = Array.isArray(safetyArr) ? safetyArr : [];
+      return list.map((key) => {
+        const label = t().safety[key];
+        if (!label) return "";
+        return `<span class="badge badge-${key}">${escapeHtml(label)}</span>`;
+      }).join("");
+    }
+
+    function renderDetail() {
+      const recipe = state.recipes.find((r) => r.id === state.activeRecipeId);
+      if (!recipe) {
+        state.activeRecipeId = null;
+        render();
+        return;
+      }
+
+      const scaledServings = Math.max(1, Math.round((recipe.servings || 4) * state.portionScale * 10) / 10);
+      const detailEl = document.getElementById("detailView");
+
+      detailEl.innerHTML = `
+        <div class="detail-nav">
+          <button class="btn btn-soft" id="backHomeBtn">${escapeHtml(t().back)}</button>
+          <div class="detail-actions">
+            <button class="btn btn-mint" id="startCookBtn">${escapeHtml(t().cookMode)}</button>
+            <button class="btn btn-soft" id="printBtn">${escapeHtml(t().printPdf)}</button>
+            <button class="btn btn-soft" id="editRecipeBtn">${escapeHtml(t().edit)}</button>
+            <button class="btn btn-danger" id="deleteRecipeBtn">${escapeHtml(t().delete)}</button>
+          </div>
+        </div>
+
+        <article class="detail-card">
+          ${recipe.image ? `<div class="detail-hero"><img src="${escapeHtml(recipe.image)}" alt="${escapeHtml(tr(recipe.title))}" /></div>` : ""}
+
+          <div class="detail-header">
+            <h1 class="detail-title">${escapeHtml(tr(recipe.title))}</h1>
+            ${tr(recipe.subtitle) ? `<p class="detail-sub">${escapeHtml(tr(recipe.subtitle))}</p>` : ""}
+
+            <div class="stats-strip">
+              <div class="stat-box mint">
+                <div class="stat-label">${escapeHtml(t().prepTime)}</div>
+                <div class="stat-value">🥣 ${recipe.prepMinutes || 0} ${escapeHtml(t().min)}</div>
+              </div>
+              <div class="stat-box lemon">
+                <div class="stat-label">${escapeHtml(t().cookTime)}</div>
+                <div class="stat-value">⏱️ ${recipe.cookMinutes || 0} ${escapeHtml(t().min)}</div>
+              </div>
+              ${recipe.ovenTemp ? `
+                <div class="stat-box lavender">
+                  <div class="stat-label">${escapeHtml(t().ovenTemp)}</div>
+                  <div class="stat-value">🔥 ${escapeHtml(recipe.ovenTemp)}</div>
+                </div>
+              ` : ""}
+              <div class="stat-box sky">
+                <div class="stat-label">${escapeHtml(t().yield)}</div>
+                <div class="stat-value">🍽️ ${formatAmount(scaledServings)} ${escapeHtml(tr(recipe.servingsUnit))}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div>
+              <h2 class="section-heading">
+                <span>🧺 ${escapeHtml(t().ingredients)}</span>
+                <span class="scaler">
+                  <button id="scaleMinus" title="-">−</button>
+                  <span>${formatAmount(scaledServings)}</span>
+                  <button id="scalePlus" title="+">+</button>
+                </span>
+              </h2>
+              <ul class="ing-list">
+                ${(recipe.ingredients || []).map((ing, idx) => {
+                  const checked = state.checkedIngs.has(idx);
+                  const scaledAmt = ing.amount !== null && ing.amount !== undefined && ing.amount !== ""
+                    ? formatAmount(Number(ing.amount) * state.portionScale)
+                    : "";
+                  const unitStr = tr(ing.unit);
+                  return `
+                    <li class="ing-item ${checked ? "checked" : ""}" data-ing="${idx}">
+                      <span class="ing-check">${checked ? "✓" : ""}</span>
+                      <span>
+                        ${scaledAmt ? `<span class="ing-amt">${escapeHtml(scaledAmt)} ${escapeHtml(unitStr)}</span> ` : ""}
+                        ${escapeHtml(tr(ing.name))}
+                      </span>
+                    </li>
+                  `;
+                }).join("")}
+              </ul>
+            </div>
+
+            <div>
+              <h2 class="section-heading"><span>📖 ${escapeHtml(t().steps)}</span></h2>
+              <div class="steps-list">
+                ${(recipe.steps || []).map((step, idx) => {
+                  const s = step.safety || [];
+                  const cls = [
+                    s.includes("hot") ? "has-hot" : "",
+                    s.includes("sharp") ? "has-sharp" : "",
+                    s.includes("kid") ? "has-kid" : ""
+                  ].join(" ");
+                  return `
+                    <div class="step-card ${cls}">
+                      <div class="step-top">
+                        <div class="step-title-wrap">
+                          <span class="step-num">${idx + 1}</span>
+                          <span class="step-title">${escapeHtml(tr(step.title))}</span>
+                        </div>
+                        <div class="badges">${renderBadges(s)}</div>
+                      </div>
+                      <p class="step-text">${escapeHtml(tr(step.text))}</p>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+
+          ${Array.isArray(recipe.stepImages) && recipe.stepImages.length ? `
+            <div class="step-photos">
+              ${recipe.stepImages.map((si) => `
+                <div class="step-photo-item">
+                  <img src="${escapeHtml(si.url)}" alt="${escapeHtml(tr(si.caption))}" loading="lazy" />
+                  ${tr(si.caption) ? `<div class="step-photo-caption">${escapeHtml(tr(si.caption))}</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        </article>
+      `;
+
+      document.getElementById("backHomeBtn").onclick = () => {
+        state.activeRecipeId = null;
+        render();
+      };
+      document.getElementById("printBtn").onclick = () => window.print();
+      document.getElementById("startCookBtn").onclick = () => openCookMode(recipe);
+      document.getElementById("editRecipeBtn").onclick = () => openAddEditModal(recipe);
+      document.getElementById("deleteRecipeBtn").onclick = async () => {
+        if (!confirm(t().confirmDelete)) return;
+        try {
+          await deleteRecipeFromStore(recipe.id);
+          state.activeRecipeId = null;
+          showToast(t().deletedToast);
+          render();
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+
+      document.getElementById("scaleMinus").onclick = () => {
+        state.portionScale = Math.max(0.25, Math.round((state.portionScale - 0.25) * 100) / 100);
+        renderDetail();
+      };
+      document.getElementById("scalePlus").onclick = () => {
+        state.portionScale = Math.min(5, Math.round((state.portionScale + 0.25) * 100) / 100);
+        renderDetail();
+      };
+
+      detailEl.querySelectorAll(".ing-item").forEach((item) => {
+        item.onclick = () => {
+          const i = Number(item.dataset.ing);
+          if (state.checkedIngs.has(i)) state.checkedIngs.delete(i);
+          else state.checkedIngs.add(i);
+          renderDetail();
+        };
+      });
+    }
+
+    // =========================================================================
+    // 6. COOK MODE (Large Text, Step Timer, Screen Wake Lock)
+    // =========================================================================
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          state.wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch { /* ignore */ }
+    }
+
+    function releaseWakeLock() {
+      if (state.wakeLock) {
+        state.wakeLock.release().catch(() => {});
+        state.wakeLock = null;
+      }
+    }
+
+    function stopCookTimer() {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      state.timerRunning = false;
+    }
+
+    function openCookMode(recipe) {
+      state.cookStepIdx = 0;
+      stopCookTimer();
+      requestWakeLock();
+      renderCookStep(recipe);
+    }
+
+    function renderCookStep(recipe) {
+      const steps = recipe.steps || [];
+      if (!steps.length) return;
+      const step = steps[state.cookStepIdx];
+      const pct = Math.round(((state.cookStepIdx + 1) / steps.length) * 100);
+
+      if (!state.timerRunning && state.timerSecondsLeft === 0 && step.timerMinutes > 0) {
+        state.timerSecondsLeft = step.timerMinutes * 60;
+      }
+
+      const mm = String(Math.floor(state.timerSecondsLeft / 60)).padStart(2, "0");
+      const ss = String(state.timerSecondsLeft % 60).padStart(2, "0");
+
+      const overlay = document.getElementById("cookOverlay");
+      overlay.innerHTML = `
+        <div class="cook-header">
+          <div>
+            <strong>${escapeHtml(tr(recipe.title))}</strong>
+            <div style="font-size:12px; color:var(--mint-text); font-weight:800;">${escapeHtml(t().wakeOn)}</div>
+          </div>
+          <button class="btn btn-soft" id="closeCookBtn">✕ ${escapeHtml(t().close)}</button>
+        </div>
+        <div class="cook-progress"><div class="cook-progress-bar" style="width:${pct}%"></div></div>
+
+        <div class="cook-body">
+          <div class="cook-step-counter">${escapeHtml(t().stepOf(state.cookStepIdx + 1, steps.length))}</div>
+          <div class="badges">${renderBadges(step.safety)}</div>
+          <h2 class="cook-step-title">${escapeHtml(tr(step.title))}</h2>
+          <p class="cook-step-text">${escapeHtml(tr(step.text))}</p>
+
+          ${step.timerMinutes > 0 ? `
+            <div class="cook-timer-box">
+              <span id="timerDisplay">⏱️ ${mm}:${ss}</span>
+              <button class="btn btn-primary" id="timerToggleBtn" style="padding:7px 14px;">
+                ${state.timerRunning ? escapeHtml(t().stopTimer) : escapeHtml(t().startTimer)}
+              </button>
+              <button class="btn btn-soft" id="timerResetBtn" style="padding:7px 12px;">${escapeHtml(t().resetTimer)}</button>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="cook-footer">
+          <button class="btn btn-soft" id="cookPrevBtn" ${state.cookStepIdx === 0 ? "disabled" : ""}>${escapeHtml(t().prev)}</button>
+          <button class="btn btn-mint" id="cookNextBtn">
+            ${state.cookStepIdx === steps.length - 1 ? escapeHtml(t().done) : escapeHtml(t().next)}
+          </button>
+        </div>
+      `;
+      overlay.classList.remove("hidden");
+
+      const closeCook = () => {
+        stopCookTimer();
+        state.timerSecondsLeft = 0;
+        releaseWakeLock();
+        overlay.classList.add("hidden");
+      };
+
+      document.getElementById("closeCookBtn").onclick = closeCook;
+      document.getElementById("cookPrevBtn").onclick = () => {
+        stopCookTimer();
+        state.timerSecondsLeft = 0;
+        state.cookStepIdx = Math.max(0, state.cookStepIdx - 1);
+        renderCookStep(recipe);
+      };
+      document.getElementById("cookNextBtn").onclick = () => {
+        if (state.cookStepIdx >= steps.length - 1) {
+          closeCook();
+          showToast(t().done);
+        } else {
+          stopCookTimer();
+          state.timerSecondsLeft = 0;
+          state.cookStepIdx++;
+          renderCookStep(recipe);
+        }
+      };
+
+      const toggleBtn = document.getElementById("timerToggleBtn");
+      if (toggleBtn) {
+        toggleBtn.onclick = () => {
+          if (state.timerRunning) {
+            stopCookTimer();
+            renderCookStep(recipe);
+          } else {
+            if (state.timerSecondsLeft <= 0) state.timerSecondsLeft = step.timerMinutes * 60;
+            state.timerRunning = true;
+            state.timerInterval = setInterval(() => {
+              state.timerSecondsLeft--;
+              const d = document.getElementById("timerDisplay");
+              if (d) {
+                const m2 = String(Math.floor(Math.max(0, state.timerSecondsLeft) / 60)).padStart(2, "0");
+                const s2 = String(Math.max(0, state.timerSecondsLeft) % 60).padStart(2, "0");
+                d.textContent = `⏱️ ${m2}:${s2}`;
+              }
+              if (state.timerSecondsLeft <= 0) {
+                stopCookTimer();
+                showToast(t().timerDone);
+                renderCookStep(recipe);
+              }
+            }, 1000);
+            renderCookStep(recipe);
+          }
+        };
+        document.getElementById("timerResetBtn").onclick = () => {
+          stopCookTimer();
+          state.timerSecondsLeft = step.timerMinutes * 60;
+          renderCookStep(recipe);
+        };
+      }
+    }
+
+    // =========================================================================
+    // 7. ADD / MAGIC IMPORT / EDIT MODAL + ONLINE PHOTO SEARCH (Wikimedia)
+    // =========================================================================
+    async function searchWikimediaPhotos(query) {
+      if (!query) return [];
+      const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap+${encodeURIComponent(query)}&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=700&format=json&origin=*`;
+      const res = await fetch(url);
+      if (!res.ok) return [];
+      const data = await res.json();
+      const pages = Object.values(data?.query?.pages || {});
+      return pages
+        .map((p) => p?.imageinfo?.[0]?.thumburl || p?.imageinfo?.[0]?.url)
+        .filter(Boolean);
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openAddEditModal(existingRecipe = null) {
+      const isEdit = Boolean(existingRecipe);
+      let draft = existingRecipe
+        ? structuredClone(existingRecipe)
+        : null;
+      let candidateImages = existingRecipe?.image ? [existingRecipe.image] : [];
+      let searchQuery = existingRecipe?.title?.en || "";
+
+      const modal = document.getElementById("addModal");
+
+      function renderModal() {
+        modal.innerHTML = `
+          <div class="modal">
+            <div class="modal-header">
+              <h2 class="modal-title">${escapeHtml(isEdit ? t().editTitle : t().importTitle)}</h2>
+              <button class="icon-btn" id="closeModalBtn">✕</button>
+            </div>
+
+            ${!draft ? `
+              <div class="field">
+                <label>${escapeHtml(t().magicLabel)}</label>
+                <textarea id="magicInput" rows="5" placeholder="${escapeHtml(t().magicPlaceholder)}"></textarea>
+              </div>
+              <div id="importError" style="color:var(--rose-text); font-weight:700; font-size:13.5px; margin-bottom:12px;"></div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary" id="runMagicBtn" style="flex:1;">${escapeHtml(t().magicBtn)}</button>
+                <button class="btn btn-soft" id="goManualBtn">${escapeHtml(t().manualBtn)}</button>
+              </div>
+            ` : `
+              <div class="row-3">
+                <div class="field">
+                  <label>🇩🇪 Titel (DE)</label>
+                  <input id="fTitleDe" value="${escapeHtml(draft.title?.de || "")}" />
+                </div>
+                <div class="field">
+                  <label>🇬🇧 Title (EN)</label>
+                  <input id="fTitleEn" value="${escapeHtml(draft.title?.en || "")}" />
+                </div>
+                <div class="field">
+                  <label>🇹🇭 ชื่อเมนู (TH)</label>
+                  <input id="fTitleTh" value="${escapeHtml(draft.title?.th || "")}" />
+                </div>
+              </div>
+
+              <div class="row-3">
+                <div class="field">
+                  <label>Kategorie</label>
+                  <select id="fCategory">
+                    ${["baking", "main", "thai", "breakfast", "snacks"].map((c) => `
+                      <option value="${c}" ${draft.category === c ? "selected" : ""}>${escapeHtml(t()[c])}</option>
+                    `).join("")}
+                  </select>
+                </div>
+                <div class="field">
+                  <label>${escapeHtml(t().prepTime)} (${escapeHtml(t().min)})</label>
+                  <input type="number" id="fPrep" value="${draft.prepMinutes || 15}" />
+                </div>
+                <div class="field">
+                  <label>${escapeHtml(t().cookTime)} (${escapeHtml(t().min)})</label>
+                  <input type="number" id="fCook" value="${draft.cookMinutes || 15}" />
+                </div>
+              </div>
+
+              <div class="row-2">
+                <div class="field">
+                  <label>${escapeHtml(t().yield)}</label>
+                  <input type="number" id="fServings" value="${draft.servings || 4}" />
+                </div>
+                <div class="field">
+                  <label>${escapeHtml(t().ovenTemp)}</label>
+                  <input id="fOven" value="${escapeHtml(draft.ovenTemp || "")}" placeholder="z.B. 180°C" />
+                </div>
+              </div>
+
+              <div class="field" style="background:var(--surface-soft); padding:14px; border-radius:var(--radius-md);">
+                <label>🖼️ ${escapeHtml(t().imageSection)} – ${escapeHtml(t().imageUrlLabel)}</label>
+                <input id="fImage" value="${escapeHtml(draft.image || "")}" placeholder="https://..." />
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                  <button type="button" class="btn btn-soft" id="searchOnlinePhotoBtn" style="padding:7px 13px; font-size:13px;">${escapeHtml(t().searchPhotoBtn)}</button>
+                  <label class="btn btn-soft" style="padding:7px 13px; font-size:13px; margin:0; cursor:pointer;">
+                    ${escapeHtml(t().uploadPhotoBtn)}
+                    <input type="file" id="uploadPhotoInput" accept="image/*" style="display:none;" />
+                  </label>
+                  <a class="btn btn-soft" target="_blank" rel="noopener"
+                     href="https://unsplash.com/s/photos/${encodeURIComponent(searchQuery || draft.title?.en || draft.title?.de || "food")}"
+                     style="padding:7px 13px; font-size:13px;">🌐 Unsplash</a>
+                </div>
+                <div class="candidate-grid" id="candidateGrid">
+                  ${candidateImages.map((u) => `
+                    <img src="${escapeHtml(u)}" class="candidate-img ${draft.image === u ? "selected" : ""}" data-url="${escapeHtml(u)}" />
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="field">
+                <label>📋 Vorschau: ${(draft.ingredients || []).length} ${escapeHtml(t().ingredients)} · ${(draft.steps || []).length} ${escapeHtml(t().steps)}</label>
+                <div style="font-size:13px; color:var(--muted); background:#FAF6F2; padding:10px 12px; border-radius:10px; max-height:140px; overflow:auto;">
+                  ${(draft.steps || []).map((s, i) => `<div><strong>${i + 1}. ${escapeHtml(tr(s.title))}:</strong> ${escapeHtml(tr(s.text))}</div>`).join("")}
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button class="btn btn-soft" id="cancelDraftBtn">${escapeHtml(t().close)}</button>
+                <button class="btn btn-primary" id="saveDraftBtn">${escapeHtml(t().saveBtn)}</button>
+              </div>
+            `}
+          </div>
+        `;
+
+        modal.classList.remove("hidden");
+        document.getElementById("closeModalBtn").onclick = () => modal.classList.add("hidden");
+
+        if (!draft) {
+          document.getElementById("goManualBtn").onclick = () => {
+            draft = {
+              id: `recipe-${Date.now().toString(36)}`,
+              category: "main",
+              image: "",
+              stepImages: [],
+              prepMinutes: 15,
+              cookMinutes: 20,
+              ovenTemp: "",
+              servings: 4,
+              servingsUnit: { de: "Portionen", en: "servings", th: "ที่" },
+              sourceUrl: "",
+              title: { de: "", en: "", th: "" },
+              subtitle: { de: "", en: "", th: "" },
+              ingredients: [{ amount: 1, unit: { de: "Stück", en: "pc", th: "ชิ้น" }, name: { de: "Zutat", en: "Ingredient", th: "วัตถุดิบ" } }],
+              steps: [{ title: { de: "Los geht's", en: "Let's start", th: "เริ่มต้น" }, text: { de: "Schritt beschreiben...", en: "Describe step...", th: "อธิบายขั้นตอน..." }, safety: ["kid"], timerMinutes: 0 }]
+            };
+            renderModal();
+          };
+
+          document.getElementById("runMagicBtn").onclick = async () => {
+            const raw = document.getElementById("magicInput").value.trim();
+            const errEl = document.getElementById("importError");
+            if (!raw) return;
+            const btn = document.getElementById("runMagicBtn");
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span> ${escapeHtml(t().magicWorking)}`;
+            errEl.textContent = "";
+
+            try {
+              if (!state.backendLive) {
+                throw new Error("Automatischer KI-Import läuft, sobald die App auf Cloudflare Pages mit GEMINI_API_KEY deployed ist. Im Demo-Modus nutze bitte 'Manuell bearbeiten'.");
+              }
+              const res = await fetch("/api/import", {
+                method: "POST",
+                headers: apiHeaders(),
+                body: JSON.stringify({ input: raw })
+              });
+              const data = await res.json();
+              if (!res.ok || !data.ok) throw new Error(data.message || "Import fehlgeschlagen");
+              draft = data.recipe;
+              candidateImages = Array.isArray(data.candidateImages) ? data.candidateImages : [];
+              searchQuery = data.imageSearchQuery || draft.title?.en || "";
+              renderModal();
+            } catch (err) {
+              errEl.textContent = err.message;
+              btn.disabled = false;
+              btn.textContent = t().magicBtn;
+            }
+          };
+        } else {
+          document.getElementById("cancelDraftBtn").onclick = () => modal.classList.add("hidden");
+
+          modal.querySelectorAll(".candidate-img").forEach((img) => {
+            img.onclick = () => {
+              draft.image = img.dataset.url;
+              document.getElementById("fImage").value = draft.image;
+              modal.querySelectorAll(".candidate-img").forEach((x) => x.classList.toggle("selected", x === img));
+            };
+          });
+
+          document.getElementById("searchOnlinePhotoBtn").onclick = async (e) => {
+            const btn = e.currentTarget;
+            btn.disabled = true;
+            const q = searchQuery || document.getElementById("fTitleEn").value || document.getElementById("fTitleDe").value || "food";
+            try {
+              const found = await searchWikimediaPhotos(q);
+              candidateImages = [...new Set([...candidateImages, ...found])];
+              if (!draft.image && found[0]) draft.image = found[0];
+              renderModal();
+            } finally {
+              btn.disabled = false;
+            }
+          };
+
+          document.getElementById("uploadPhotoInput").onchange = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const dataUrl = await compressImageFile(file);
+            draft.image = dataUrl;
+            candidateImages = [dataUrl, ...candidateImages];
+            renderModal();
+          };
+
+          document.getElementById("saveDraftBtn").onclick = async () => {
+            const btn = document.getElementById("saveDraftBtn");
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span> ${escapeHtml(t().saving)}`;
+            try {
+              draft.title = {
+                de: document.getElementById("fTitleDe").value.trim(),
+                en: document.getElementById("fTitleEn").value.trim(),
+                th: document.getElementById("fTitleTh").value.trim()
+              };
+              draft.category = document.getElementById("fCategory").value;
+              draft.prepMinutes = Number(document.getElementById("fPrep").value) || 0;
+              draft.cookMinutes = Number(document.getElementById("fCook").value) || 0;
+              draft.servings = Math.max(1, Number(document.getElementById("fServings").value) || 4);
+              draft.ovenTemp = document.getElementById("fOven").value.trim();
+              draft.image = document.getElementById("fImage").value.trim();
+
+              await saveRecipeToStore(draft);
+              modal.classList.add("hidden");
+              state.activeRecipeId = draft.id;
+              showToast(t().savedToast);
+              render();
+            } catch (err) {
+              alert(err.message);
+              btn.disabled = false;
+              btn.textContent = t().saveBtn;
+            }
+          };
+        }
+      }
+
+      renderModal();
+    }
+
+    // =========================================================================
+    // 8. INIT & EVENTS
+    // =========================================================================
+    document.getElementById("brandHome").onclick = () => {
+      state.activeRecipeId = null;
+      render();
+    };
+    document.getElementById("openAddBtn").onclick = () => openAddEditModal(null);
+    document.getElementById("searchInput").oninput = (e) => {
+      state.search = e.target.value;
+      renderHome();
+    };
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.onclick = () => {
+        state.lang = btn.dataset.lang;
+        localStorage.setItem("aroi_lang", state.lang);
+        render();
+      };
+    });
+
+    loadRecipes();
+  </script>
+</body>
+</html>
