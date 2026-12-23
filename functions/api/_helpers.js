@@ -25,6 +25,27 @@ export function makePinCookie(request, env) {
   return `aroi_pin=${encodeURIComponent(expected)}; Path=/api; HttpOnly; SameSite=Lax; Max-Age=31536000${secureFlag}`;
 }
 
+export function clearPinCookie(request) {
+  const isHttps = request.url.startsWith("https://");
+  const secureFlag = isHttps ? "; Secure" : "";
+  return `aroi_pin=; Path=/api; HttpOnly; SameSite=Lax; Max-Age=0${secureFlag}`;
+}
+
+export function verifyPinStatus(request, env, explicitPin = "") {
+  const expected = (env.FAMILY_PIN || "").trim();
+  if (!expected) {
+    return { pinProtected: false, authenticated: true, setCookie: null };
+  }
+
+  const headerPin = (explicitPin || request.headers.get("X-Family-Pin") || "").trim();
+  const cookies = parseCookies(request);
+  const cookiePin = (cookies.aroi_pin || "").trim();
+
+  const authenticated = headerPin === expected || cookiePin === expected;
+  const setCookie = authenticated && cookiePin !== expected ? makePinCookie(request, env) : null;
+  return { pinProtected: true, authenticated, setCookie };
+}
+
 export function jsonResponse(data, status = 200, extraHeaders = {}) {
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",

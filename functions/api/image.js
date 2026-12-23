@@ -15,11 +15,9 @@ function validateImageFile(raw) {
   return file;
 }
 
+// Public read for recipe photos stored in aroi-data/images/ (path strictly restricted to images/)
 export async function onRequestGet(context) {
   const { request, env } = context;
-
-  const pinCheck = checkPin(request, env);
-  if (!pinCheck.ok) return pinCheck.response;
 
   const url = new URL(request.url);
   const file = validateImageFile(url.searchParams.get("file"));
@@ -36,7 +34,7 @@ export async function onRequestGet(context) {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github.raw",
-        "User-Agent": "Aroi-Family-Cookbook/2.1",
+        "User-Agent": "Aroi-Family-Cookbook/2.2",
         "X-GitHub-Api-Version": "2022-11-28",
       },
     });
@@ -51,18 +49,19 @@ export async function onRequestGet(context) {
     const ext = file.split(".").pop().toLowerCase();
     const contentType = EXT_TO_MIME[ext] || "image/jpeg";
 
-    const headers = new Headers({
-      "Content-Type": contentType,
-      "Cache-Control": "private, max-age=86400",
+    return new Response(res.body, {
+      status: 200,
+      headers: {
+        "Content-Type": contentType,
+        "Cache-Control": "public, max-age=86400",
+      },
     });
-    if (pinCheck.setCookie) headers.append("Set-Cookie", pinCheck.setCookie);
-
-    return new Response(res.body, { status: 200, headers });
   } catch (err) {
     return jsonResponse({ error: "IMAGE_ERROR", message: err.message }, 500);
   }
 }
 
+// Deleting images remains strictly PIN-protected
 export async function onRequestDelete(context) {
   const { request, env } = context;
 

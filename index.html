@@ -234,6 +234,30 @@
       color: var(--rose-text);
     }
 
+    .lock-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 17px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .lock-btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--peach);
+    }
+    .lock-btn.unlocked {
+      background: var(--mint-bg);
+      border-color: var(--mint);
+      color: var(--mint-text);
+    }
+
     /* Main Container */
     .container {
       max-width: 1080px;
@@ -1251,7 +1275,8 @@
           <button class="lang-btn" data-lang="en">🇬🇧 EN</button>
           <button class="lang-btn" data-lang="th">🇹🇭 TH</button>
         </div>
-        <button class="btn btn-primary" id="openAddBtn">✨ <span data-i18n="addRecipe">Rezept hinzufügen</span></button>
+        <button class="btn btn-primary hidden" id="openAddBtn">✨ <span data-i18n="addRecipe">Rezept hinzufügen</span></button>
+        <button class="lock-btn hidden" id="lockBtn" title="Familien-Login" aria-label="Familien-Login">🔒</button>
       </div>
     </div>
   </header>
@@ -1371,7 +1396,12 @@
         stepTextPh: "Anleitung für diesen Schritt...",
         timerPh: "Timer (Min.)",
         pinTitle: "Familien-PIN für Aroi!",
-        pinDesc: "Bitte gib eure Familien-PIN ein, um das private Kochbuch zu öffnen.",
+        pinDesc: "Familien-PIN eingeben, um Rezepte hinzuzufügen oder zu bearbeiten.",
+        pinLockTitle: "Familien-Modus entsperren",
+        pinUnlockTitle: "Familien-Modus aktiv (tippen zum Sperren)",
+        unlockedToast: "🔓 Familien-Modus entsperrt!",
+        lockedToast: "🔒 Gast-Modus aktiv (nur Lesen)",
+        confirmLock: "Familien-Modus sperren und in den Gast-Modus wechseln?",
         pinBtn: "Öffnen",
         pinWrong: "Die PIN stimmt leider nicht.",
         demoBanner: "Lokal / Demo-Modus: Änderungen werden in diesem Browser gespeichert."
@@ -1455,7 +1485,12 @@
         stepTextPh: "Step instructions...",
         timerPh: "Timer (min)",
         pinTitle: "Family PIN for Aroi!",
-        pinDesc: "Enter your family PIN to unlock the private cookbook.",
+        pinDesc: "Enter your family PIN to add, edit, or delete recipes.",
+        pinLockTitle: "Unlock family mode",
+        pinUnlockTitle: "Family mode unlocked (tap to lock)",
+        unlockedToast: "🔓 Family mode unlocked!",
+        lockedToast: "🔒 Guest mode (read-only)",
+        confirmLock: "Lock family mode and switch to guest view?",
         pinBtn: "Unlock",
         pinWrong: "Incorrect PIN, please try again.",
         demoBanner: "Local / Demo Mode: Changes are saved in this browser."
@@ -1539,7 +1574,12 @@
         stepTextPh: "วิธีทำในขั้นตอนนี้...",
         timerPh: "จับเวลา (นาที)",
         pinTitle: "รหัสผ่านครอบครัว Aroi!",
-        pinDesc: "กรอกรหัส PIN ของครอบครัวเพื่อเปิดสมุดสูตรอาหารส่วนตัว",
+        pinDesc: "กรอกรหัส PIN ของครอบครัวเพื่อเพิ่ม แก้ไข หรือลบสูตรอาหาร",
+        pinLockTitle: "ปลดล็อกโหมดครอบครัว",
+        pinUnlockTitle: "โหมดครอบครัวเปิดอยู่ (แตะเพื่อล็อก)",
+        unlockedToast: "🔓 เปิดโหมดครอบครัวแล้ว!",
+        lockedToast: "🔒 กลับสู่โหมดผู้เยี่ยมชม (อ่านอย่างเดียว)",
+        confirmLock: "ต้องการล็อกโหมดครอบครัวและสลับเป็นโหมดผู้เยี่ยมชมไหม?",
         pinBtn: "เข้าใช้งาน",
         pinWrong: "รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง",
         demoBanner: "โหมดทดลองใช้งานในเครื่อง: ข้อมูลจะเก็บไว้ในเบราว์เซอร์นี้"
@@ -1626,6 +1666,8 @@
       lang: localStorage.getItem("aroi_lang") || "de",
       pin: localStorage.getItem("aroi_pin") || "",
       backendLive: false,
+      pinProtected: false,
+      isUnlocked: false,
       recipes: [],
       category: "all",
       search: "",
@@ -1697,15 +1739,17 @@
           headers: apiHeaders(),
           credentials: "same-origin"
         });
-        if (res.status === 401) {
-          state.backendLive = true;
-          openPinModal(false);
-          return;
-        }
         if (res.ok) {
           const data = await res.json();
           if (data.ok && Array.isArray(data.recipes)) {
             state.backendLive = true;
+            state.pinProtected = Boolean(data.pinProtected);
+            state.isUnlocked = !state.pinProtected || Boolean(data.authenticated);
+            // If stored PIN is no longer valid, clear it quietly without blocking guest view
+            if (state.pinProtected && !state.isUnlocked && state.pin) {
+              state.pin = "";
+              localStorage.removeItem("aroi_pin");
+            }
             state.recipes = data.recipes;
             document.getElementById("modeBanner").classList.add("hidden");
             render(true);
@@ -1717,6 +1761,8 @@
       }
 
       state.backendLive = false;
+      state.pinProtected = false;
+      state.isUnlocked = true;
       const savedLocal = localStorage.getItem("aroi_local_recipes");
       state.recipes = savedLocal ? JSON.parse(savedLocal) : structuredClone(FALLBACK_RECIPES);
       const banner = document.getElementById("modeBanner");
@@ -1844,33 +1890,79 @@
     }
 
     // =========================================================================
-    // 5. PIN MODAL
+    // 5. PIN MODAL (Unlock / Lock Family Mode)
     // =========================================================================
-    function openPinModal(showError) {
+    function openPinModal(showError = false) {
       const modal = document.getElementById("pinModal");
       modal.innerHTML = `
-        <div class="modal" style="max-width:420px; text-align:center;">
-          <div style="font-size:44px; margin-bottom:6px;">🔐</div>
-          <h2 class="modal-title" style="margin-bottom:6px;">${escapeHtml(t().pinTitle)}</h2>
-          <p style="color:var(--muted); margin-top:0;">${escapeHtml(t().pinDesc)}</p>
-          <div class="field">
-            <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN" style="text-align:center; font-size:20px; letter-spacing:0.2em;" />
+        <div class="modal" style="max-width:400px; text-align:center;">
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="icon-btn" id="pinCloseBtn" title="${escapeHtml(t().close)}">✕</button>
           </div>
-          ${showError ? `<p style="color:var(--rose-text); font-weight:700; margin-top:0;">${escapeHtml(t().pinWrong)}</p>` : ""}
+          <div style="font-size:42px; margin-top:-10px; margin-bottom:6px;">🔐</div>
+          <h2 class="modal-title" style="margin-bottom:6px;">${escapeHtml(t().pinTitle)}</h2>
+          <p style="color:var(--muted); margin-top:0; font-size:14px;">${escapeHtml(t().pinDesc)}</p>
+          <div class="field">
+            <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN" style="text-align:center; font-size:20px; letter-spacing:0.22em;" />
+          </div>
+          <p id="pinErrorMsg" style="color:var(--rose-text); font-weight:700; margin-top:0; min-height:20px; font-size:13.5px;">${showError ? escapeHtml(t().pinWrong) : ""}</p>
           <button class="btn btn-primary" id="pinSubmitBtn" style="width:100%;">${escapeHtml(t().pinBtn)}</button>
         </div>
       `;
       modal.classList.remove("hidden");
       const input = document.getElementById("pinInput");
+      const errEl = document.getElementById("pinErrorMsg");
+      const submitBtn = document.getElementById("pinSubmitBtn");
       input.focus();
+
+      document.getElementById("pinCloseBtn").onclick = () => modal.classList.add("hidden");
+      modal.onclick = (e) => { if (e.target === modal) modal.classList.add("hidden"); };
+
       const submit = async () => {
-        state.pin = input.value.trim();
-        localStorage.setItem("aroi_pin", state.pin);
-        modal.classList.add("hidden");
-        await loadRecipes();
+        const entered = input.value.trim();
+        if (!entered) return;
+        submitBtn.disabled = true;
+        errEl.textContent = "";
+        try {
+          const res = await fetch("/api/auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Family-Pin": entered },
+            credentials: "same-origin",
+            body: JSON.stringify({ pin: entered })
+          });
+          if (!res.ok) {
+            errEl.textContent = t().pinWrong;
+            submitBtn.disabled = false;
+            input.select();
+            return;
+          }
+          state.pin = entered;
+          localStorage.setItem("aroi_pin", entered);
+          state.isUnlocked = true;
+          modal.classList.add("hidden");
+          showToast(t().unlockedToast);
+          render(false);
+        } catch {
+          errEl.textContent = t().pinWrong;
+          submitBtn.disabled = false;
+        }
       };
-      document.getElementById("pinSubmitBtn").onclick = submit;
+      submitBtn.onclick = submit;
       input.onkeydown = (e) => { if (e.key === "Enter") submit(); };
+    }
+
+    async function lockFamilyMode() {
+      if (!confirm(t().confirmLock)) return;
+      state.pin = "";
+      state.isUnlocked = false;
+      localStorage.removeItem("aroi_pin");
+      if (state.backendLive) {
+        try {
+          await fetch("/api/auth", { method: "DELETE", credentials: "same-origin" });
+        } catch { /* ignore */ }
+      }
+      showToast(t().lockedToast);
+      render(false);
     }
 
     // =========================================================================
@@ -1889,6 +1981,23 @@
       });
       if (!state.backendLive) {
         document.getElementById("modeBanner").textContent = t().demoBanner;
+      }
+
+      const addBtn = document.getElementById("openAddBtn");
+      const lockBtn = document.getElementById("lockBtn");
+      const canEdit = !state.pinProtected || state.isUnlocked;
+
+      addBtn.classList.toggle("hidden", !canEdit);
+
+      if (state.pinProtected) {
+        lockBtn.classList.remove("hidden");
+        lockBtn.classList.toggle("unlocked", state.isUnlocked);
+        lockBtn.textContent = state.isUnlocked ? "🔓" : "🔒";
+        const tip = state.isUnlocked ? t().pinUnlockTitle : t().pinLockTitle;
+        lockBtn.title = tip;
+        lockBtn.setAttribute("aria-label", tip);
+      } else {
+        lockBtn.classList.add("hidden");
       }
     }
 
@@ -2004,8 +2113,10 @@
           <div class="detail-actions">
             <button class="btn btn-mint" id="startCookBtn">${escapeHtml(t().cookMode)}</button>
             <button class="btn btn-soft" id="printBtn">${escapeHtml(t().printPdf)}</button>
-            <button class="btn btn-soft" id="editRecipeBtn">${escapeHtml(t().edit)}</button>
-            <button class="btn btn-danger" id="deleteRecipeBtn">${escapeHtml(t().delete)}</button>
+            ${(!state.pinProtected || state.isUnlocked) ? `
+              <button class="btn btn-soft" id="editRecipeBtn">${escapeHtml(t().edit)}</button>
+              <button class="btn btn-danger" id="deleteRecipeBtn">${escapeHtml(t().delete)}</button>
+            ` : ""}
           </div>
         </div>
 
@@ -2114,18 +2225,22 @@
       };
       document.getElementById("printBtn").onclick = () => window.print();
       document.getElementById("startCookBtn").onclick = () => openCookMode(recipe);
-      document.getElementById("editRecipeBtn").onclick = () => openAddEditModal(recipe);
-      document.getElementById("deleteRecipeBtn").onclick = async () => {
-        if (!confirm(t().confirmDelete)) return;
-        try {
-          await deleteRecipeFromStore(recipe.id);
-          state.activeRecipeId = null;
-          showToast(t().deletedToast);
-          render(true);
-        } catch (err) {
-          alert(err.message);
-        }
-      };
+      const editBtnEl = document.getElementById("editRecipeBtn");
+      if (editBtnEl) editBtnEl.onclick = () => openAddEditModal(recipe);
+      const delBtnEl = document.getElementById("deleteRecipeBtn");
+      if (delBtnEl) {
+        delBtnEl.onclick = async () => {
+          if (!confirm(t().confirmDelete)) return;
+          try {
+            await deleteRecipeFromStore(recipe.id);
+            state.activeRecipeId = null;
+            showToast(t().deletedToast);
+            render(true);
+          } catch (err) {
+            alert(err.message);
+          }
+        };
+      }
 
       document.getElementById("scaleMinus").onclick = () => {
         state.portionScale = Math.max(0.25, Math.round((state.portionScale - 0.25) * 100) / 100);
@@ -2941,6 +3056,10 @@
       render(true);
     };
     document.getElementById("openAddBtn").onclick = () => openAddEditModal(null);
+    document.getElementById("lockBtn").onclick = () => {
+      if (state.isUnlocked) lockFamilyMode();
+      else openPinModal(false);
+    };
 
     const searchInputEl = document.getElementById("searchInput");
     searchInputEl.oninput = (e) => {

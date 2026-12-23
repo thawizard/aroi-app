@@ -1,22 +1,22 @@
-import { checkPin, fetchRecipesFromGitHub, jsonResponse } from "./_helpers.js";
+import { fetchRecipesFromGitHub, jsonResponse, verifyPinStatus } from "./_helpers.js";
 
 export async function onRequestGet(context) {
   const { request, env } = context;
 
-  const pinCheck = checkPin(request, env);
-  if (!pinCheck.ok) return pinCheck.response;
+  const pinStatus = verifyPinStatus(request, env);
 
   try {
     const { data } = await fetchRecipesFromGitHub(env);
     return jsonResponse(
       {
         ok: true,
-        pinProtected: Boolean((env.FAMILY_PIN || "").trim()),
+        pinProtected: pinStatus.pinProtected,
+        authenticated: pinStatus.authenticated,
         updatedAt: data.updatedAt || null,
         recipes: data.recipes || [],
       },
       200,
-      pinCheck.setCookie ? { "Set-Cookie": pinCheck.setCookie } : {}
+      pinStatus.setCookie ? { "Set-Cookie": pinStatus.setCookie } : {}
     );
   } catch (err) {
     return jsonResponse({ error: "GITHUB_READ_ERROR", message: err.message }, 500);
