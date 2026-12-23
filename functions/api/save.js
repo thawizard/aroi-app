@@ -1,7 +1,9 @@
 import {
   checkPin,
-  fetchRecipesFromGitHub,
+  collectRecipeImagePaths,
   commitRecipesToGitHub,
+  deleteFileFromGitHub,
+  fetchRecipesFromGitHub,
   jsonResponse,
 } from "./_helpers.js";
 
@@ -74,15 +76,36 @@ function sanitizeRecipe(r) {
 async function mutateWithRetry(env, mutator, commitMessage) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const { sha, data } = await fetchRecipesFromGitHub(env);
-    const updated = mutator(data);
+    const result = mutator(data);
     try {
-      await commitRecipesToGitHub(env, updated, sha, commitMessage);
-      return updated;
+      await commitRecipesToGitHub(env, result.data, sha, commitMessage);
+      return result;
     } catch (err) {
       if (err.status === 409 && attempt === 0) continue;
       throw err;
     }
   }
+}
+
+async function cleanupOrphanImages(env, candidatePaths, allRecipes) {
+  if (!candidatePaths || candidatePaths.size === 0) return [];
+  const stillReferenced = new Set();
+  for (const r of allRecipes || []) {
+    for (const p of collectRecipeImagePaths(r)) {
+      stillReferenced.add(p);
+    }
+  }
+  const deleted = [];
+  for (const p of candidatePaths) {
+    if (stillReferenced.has(p)) continue;
+    try {
+      const res = await deleteFileFromGitHub(env, p, `Aroi!: Ungenutztes Foto ${p} entfernt`);
+      if (res.deleted) deleted.push(p);
+    } catch {
+      // Best-effort cleanup: don't fail the recipe save if image cleanup fails
+    }
+  }
+  return deleted;
 }
 
 export async function onRequestPost(context) {
@@ -106,18 +129,22 @@ export async function onRequestPost(context) {
   const recipe = sanitizeRecipe(recipeInput);
 
   try {
-    const updated = await mutateWithRetry(
+    const { data: updated, oldImagePaths } = await mutateWithRetry(
       env,
       (data) => {
         const idx = data.recipes.findIndex((x) => x.id === recipe.id);
+        const oldPaths = idx >= 0 ? collectRecipeImagePaths(data.recipes[idx]) : new Set();
         if (idx >= 0) data.recipes[idx] = recipe;
         else data.recipes.unshift(recipe);
-        return data;
+        return { data, oldImagePaths: oldPaths };
       },
       `Aroi!: Rezept "${recipe.title.de || recipe.title.en}" gespeichert`
     );
+
+    const deletedImages = await cleanupOrphanImages(env, oldImagePaths, updated.recipes);
+
     return jsonResponse(
-      { ok: true, recipe, recipes: updated.recipes },
+      { ok: true, recipe, recipes: updated.recipes, deletedImages },
       200,
       pinCheck.setCookie ? { "Set-Cookie": pinCheck.setCookie } : {}
     );
@@ -147,15 +174,20 @@ export async function onRequestDelete(context) {
   }
 
   try {
-    const updated = await mutateWithRetry(
+    const { data: updated, oldImagePaths } = await mutateWithRetry(
       env,
       (data) => {
+        const existing = data.recipes.find((x) => x.id === id);
+        const oldPaths = existing ? collectRecipeImagePaths(existing) : new Set();
         data.recipes = data.recipes.filter((x) => x.id !== id);
-        return data;
+        return { data, oldImagePaths: oldPaths };
       },
       `Aroi!: Rezept "${id}" gelöscht`
     );
-    return jsonResponse({ ok: true, recipes: updated.recipes });
+
+    const deletedImages = await cleanupOrphanImages(env, oldImagePaths, updated.recipes);
+
+    return jsonResponse({ ok: true, recipes: updated.recipes, deletedImages });
   } catch (err) {
     return jsonResponse({ error: "GITHUB_DELETE_ERROR", message: err.message }, 500);
   }

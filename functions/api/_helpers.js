@@ -292,3 +292,98 @@ export async function searchOnlineFoodPhotos(query) {
 
   return results.slice(0, 12);
 }
+
+export function extractRepoImagePath(urlOrPath) {
+  if (!urlOrPath || typeof urlOrPath !== "string") return null;
+  const trimmed = urlOrPath.trim();
+  let file = "";
+  if (trimmed.startsWith("/api/image?")) {
+    try {
+      const parsed = new URL(trimmed, "https://aroi.local");
+      file = (parsed.searchParams.get("file") || "").trim();
+    } catch {
+      return null;
+    }
+  } else if (trimmed.startsWith("images/")) {
+    file = trimmed;
+  } else {
+    return null;
+  }
+  if (!/^images\/[a-zA-Z0-9._-]+$/.test(file) || file.includes("..")) {
+    return null;
+  }
+  return file;
+}
+
+export function collectRecipeImagePaths(recipe) {
+  const paths = new Set();
+  if (!recipe || typeof recipe !== "object") return paths;
+  const mainPath = extractRepoImagePath(recipe.image);
+  if (mainPath) paths.add(mainPath);
+  if (Array.isArray(recipe.stepImages)) {
+    for (const si of recipe.stepImages) {
+      const p = extractRepoImagePath(si?.url);
+      if (p) paths.add(p);
+    }
+  }
+  return paths;
+}
+
+export async function deleteFileFromGitHub(env, repoFilePath, commitMessage) {
+  if (!/^images\/[a-zA-Z0-9._-]+$/.test(repoFilePath) || repoFilePath.includes("..")) {
+    throw new Error("Ungültiger Dateipfad zum Löschen.");
+  }
+
+  const { token, owner, repo, branch } = getGitHubConfig(env);
+  const encodedPath = repoFilePath.split("/").map(encodeURIComponent).join("/");
+  const getUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
+
+  const metaRes = await fetch(getUrl, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "Aroi-Family-Cookbook/2.1",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+  });
+
+  if (metaRes.status === 404) {
+    return { deleted: false, reason: "already_missing" };
+  }
+  if (!metaRes.ok) {
+    const errText = await metaRes.text();
+    throw new Error(`GitHub Meta-Fehler (${metaRes.status}): ${errText.slice(0, 180)}`);
+  }
+
+  const meta = await metaRes.json();
+  if (!meta.sha) {
+    return { deleted: false, reason: "no_sha" };
+  }
+
+  const delUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+  const delRes = await fetch(delUrl, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+      "User-Agent": "Aroi-Family-Cookbook/2.1",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    body: JSON.stringify({
+      message: commitMessage || `Aroi!: Foto ${repoFilePath} gelöscht`,
+      sha: meta.sha,
+      branch,
+    }),
+  });
+
+  if (delRes.status === 404) {
+    return { deleted: false, reason: "already_missing" };
+  }
+  if (!delRes.ok) {
+    const errText = await delRes.text();
+    throw new Error(`GitHub DELETE Fehler (${delRes.status}): ${errText.slice(0, 180)}`);
+  }
+
+  return { deleted: true };
+}

@@ -1,4 +1,4 @@
-import { checkPin, getGitHubConfig, jsonResponse } from "./_helpers.js";
+import { checkPin, deleteFileFromGitHub, getGitHubConfig, jsonResponse } from "./_helpers.js";
 
 const EXT_TO_MIME = {
   jpg: "image/jpeg",
@@ -7,6 +7,14 @@ const EXT_TO_MIME = {
   webp: "image/webp",
 };
 
+function validateImageFile(raw) {
+  const file = (raw || "").trim();
+  if (!/^images\/[a-zA-Z0-9._-]+$/.test(file) || file.includes("..")) {
+    return null;
+  }
+  return file;
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
 
@@ -14,10 +22,8 @@ export async function onRequestGet(context) {
   if (!pinCheck.ok) return pinCheck.response;
 
   const url = new URL(request.url);
-  const file = (url.searchParams.get("file") || "").trim();
-
-  // Strict path traversal protection: only allow files inside images/
-  if (!/^images\/[a-zA-Z0-9._-]+$/.test(file) || file.includes("..")) {
+  const file = validateImageFile(url.searchParams.get("file"));
+  if (!file) {
     return jsonResponse({ error: "INVALID_PATH", message: "Ungültiger Bildpfad." }, 400);
   }
 
@@ -30,7 +36,7 @@ export async function onRequestGet(context) {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github.raw",
-        "User-Agent": "Aroi-Family-Cookbook/2.0",
+        "User-Agent": "Aroi-Family-Cookbook/2.1",
         "X-GitHub-Api-Version": "2022-11-28",
       },
     });
@@ -54,5 +60,39 @@ export async function onRequestGet(context) {
     return new Response(res.body, { status: 200, headers });
   } catch (err) {
     return jsonResponse({ error: "IMAGE_ERROR", message: err.message }, 500);
+  }
+}
+
+export async function onRequestDelete(context) {
+  const { request, env } = context;
+
+  const pinCheck = checkPin(request, env);
+  if (!pinCheck.ok) return pinCheck.response;
+
+  const url = new URL(request.url);
+  let rawFile = url.searchParams.get("file") || "";
+  if (!rawFile) {
+    try {
+      const body = await request.json();
+      rawFile = body?.file || "";
+    } catch {
+      // ignore
+    }
+  }
+
+  const file = validateImageFile(rawFile);
+  if (!file) {
+    return jsonResponse({ error: "INVALID_PATH", message: "Ungültiger Bildpfad." }, 400);
+  }
+
+  try {
+    const result = await deleteFileFromGitHub(env, file, `Aroi!: Foto ${file} gelöscht`);
+    return jsonResponse(
+      { ok: true, file, ...result },
+      200,
+      pinCheck.setCookie ? { "Set-Cookie": pinCheck.setCookie } : {}
+    );
+  } catch (err) {
+    return jsonResponse({ error: "IMAGE_DELETE_ERROR", message: err.message }, 500);
   }
 }

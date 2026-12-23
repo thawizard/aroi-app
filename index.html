@@ -961,26 +961,96 @@
 
     .edit-ing-row {
       display: grid;
-      grid-template-columns: 74px 86px 1fr 34px;
+      grid-template-columns: auto 72px 84px 1fr 32px;
       gap: 6px;
       align-items: center;
       margin-bottom: 7px;
+      background: #FFF;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
     }
 
     .edit-ing-row input {
       width: 100%;
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 7px 9px;
+      border-radius: 9px;
       border: 1.5px solid var(--border);
-      background: #FFF;
+      background: #FFFDFB;
       font-size: 13.5px;
     }
 
-    @media (max-width: 540px) {
+    .reorder-btns {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .move-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: background 0.12s;
+    }
+
+    .move-btn:hover:not(:disabled) {
+      background: var(--peach-bg);
+      border-color: var(--peach);
+      color: var(--peach-text);
+    }
+
+    .move-btn:disabled {
+      opacity: 0.32;
+      cursor: default;
+    }
+
+    @media (max-width: 560px) {
       .edit-ing-row {
-        grid-template-columns: 64px 72px 1fr 32px;
-        gap: 5px;
+        grid-template-columns: 74px 86px 1fr auto;
+        grid-template-areas:
+          "amt unit . actions"
+          "name name name name";
+        gap: 6px;
       }
+      .edit-ing-row .ei-amt { grid-area: amt; }
+      .edit-ing-row .ei-unit { grid-area: unit; }
+      .edit-ing-row .ei-name { grid-area: name; }
+      .edit-ing-row .ei-actions { grid-area: actions; display: flex; gap: 4px; align-items: center; }
+    }
+
+    @media (min-width: 561px) {
+      .edit-ing-row .ei-actions { display: contents; }
+    }
+
+    .cover-preview-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFF;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cover-preview-bar img {
+      width: 84px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 10px;
+      flex-shrink: 0;
+      background: var(--surface-soft);
     }
 
     .edit-step-card {
@@ -1284,6 +1354,9 @@
         uploadPhotoBtn: "📷 Foto aufnehmen / hochladen",
         uploadingPhoto: "Lade Foto hoch...",
         uploadedToast: "📸 Foto in aroi-data gespeichert!",
+        deletePhotoBtn: "🗑️ Foto löschen",
+        photoDeletedToast: "🗑️ Foto entfernt",
+        photoDeleteOnSaveHint: "Wird beim Speichern auch aus aroi-data gelöscht.",
         stepPhotosSection: "Schritt-Fotos (optional)",
         addStepPhotoBtn: "📷 Schritt-Foto hochladen",
         captionPlaceholder: "Bildunterschrift...",
@@ -1365,6 +1438,9 @@
         uploadPhotoBtn: "📷 Take / upload photo",
         uploadingPhoto: "Uploading photo...",
         uploadedToast: "📸 Photo saved to aroi-data!",
+        deletePhotoBtn: "🗑️ Delete photo",
+        photoDeletedToast: "🗑️ Photo removed",
+        photoDeleteOnSaveHint: "Will also be removed from aroi-data when you save.",
         stepPhotosSection: "Step Photos (optional)",
         addStepPhotoBtn: "📷 Upload step photo",
         captionPlaceholder: "Caption...",
@@ -1385,7 +1461,7 @@
         demoBanner: "Local / Demo Mode: Changes are saved in this browser."
       },
       th: {
-        brandSub: "หม่ำ ๆ",
+        brandSub: "หม่ำ ๆ อื้มมม อร่อย",
         addRecipe: "เพิ่มสูตรอาหาร",
         searchPlaceholder: "ค้นหาเมนู วัตถุดิบ หรือหมวดหมู่...",
         all: "ทั้งหมด",
@@ -1446,6 +1522,9 @@
         uploadPhotoBtn: "📷 ถ่ายรูป / อัปโหลด",
         uploadingPhoto: "กำลังอัปโหลดรูป...",
         uploadedToast: "📸 บันทึกรูปลง aroi-data แล้ว!",
+        deletePhotoBtn: "🗑️ ลบรูป",
+        photoDeletedToast: "🗑️ ลบรูปออกแล้ว",
+        photoDeleteOnSaveHint: "เมื่อกดบันทึก รูปเดิมจะถูกลบออกจาก aroi-data ด้วย",
         stepPhotosSection: "รูปขั้นตอนการทำ (ใส่เพิ่มได้)",
         addStepPhotoBtn: "📷 อัปโหลดรูปขั้นตอน",
         captionPlaceholder: "คำบรรยายใต้ภาพ...",
@@ -1703,6 +1782,19 @@
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.message || "Upload fehlgeschlagen");
       return data.url;
+    }
+
+    async function deleteImageFromRepo(imageUrl) {
+      if (!state.backendLive || !imageUrl || !imageUrl.startsWith("/api/image?")) return;
+      try {
+        await fetch(imageUrl, {
+          method: "DELETE",
+          headers: apiHeaders(),
+          credentials: "same-origin"
+        });
+      } catch {
+        // best effort
+      }
     }
 
     async function searchPhotos(query) {
@@ -2261,8 +2353,18 @@
       let candidateImages = existingRecipe?.image ? [existingRecipe.image] : [];
       let photoSearchQuery = existingRecipe?.title?.en || existingRecipe?.title?.de || "";
       let photoSearchStatus = "";
+      const sessionUploadedUrls = new Set();
 
       const modal = document.getElementById("addModal");
+
+      async function closeModalAndCleanup() {
+        modal.classList.add("hidden");
+        // Clean up any newly uploaded photos that were NOT saved
+        for (const u of sessionUploadedUrls) {
+          deleteImageFromRepo(u);
+        }
+        sessionUploadedUrls.clear();
+      }
 
       function syncTopFieldsToDraft() {
         if (!draft) return;
@@ -2351,7 +2453,7 @@
                 </div>
               </div>
 
-              <!-- Cover Photo Box (Link / Upload to aroi-data / Online Search) -->
+              <!-- Cover Photo Box (Link / Upload to aroi-data / Delete / Online Search) -->
               <div class="editor-box">
                 <div class="editor-box-head">
                   <h3 class="editor-box-title">🖼️ ${escapeHtml(t().imageSection)}</h3>
@@ -2360,6 +2462,16 @@
                     <input type="file" id="uploadPhotoInput" accept="image/*" style="display:none;" />
                   </label>
                 </div>
+
+                ${draft.image ? `
+                  <div class="cover-preview-bar">
+                    <img src="${escapeHtml(draft.image)}" alt="" />
+                    <div style="flex:1; min-width:120px; font-size:12.5px; color:var(--muted); font-weight:700;">
+                      ${draft.image.startsWith("/api/image?") ? `🔒 aroi-data` : `🌐 Link`}
+                    </div>
+                    <button type="button" class="btn btn-danger btn-sm" id="deleteCoverPhotoBtn">${escapeHtml(t().deletePhotoBtn)}</button>
+                  </div>
+                ` : ""}
 
                 <div class="field" style="margin-bottom:8px;">
                   <label>${escapeHtml(t().imageUrlLabel)}</label>
@@ -2407,10 +2519,16 @@
                 <div id="editIngList">
                   ${draft.ingredients.map((ing, i) => `
                     <div class="edit-ing-row" data-ing-idx="${i}">
+                      <span class="ei-actions">
+                        <span class="reorder-btns">
+                          <button type="button" class="move-btn ei-up" title="Nach oben" ${i === 0 ? "disabled" : ""}>↑</button>
+                          <button type="button" class="move-btn ei-down" title="Nach unten" ${i === draft.ingredients.length - 1 ? "disabled" : ""}>↓</button>
+                        </span>
+                      </span>
                       <input type="number" step="any" class="ei-amt" placeholder="${escapeHtml(t().amtPh)}" value="${ing.amount === null || ing.amount === undefined ? "" : escapeHtml(ing.amount)}" />
                       <input type="text" class="ei-unit" placeholder="${escapeHtml(t().unitPh)}" value="${escapeHtml(ing.unit[editLang] || "")}" />
                       <input type="text" class="ei-name" placeholder="${escapeHtml(t().ingNamePh)}" value="${escapeHtml(ing.name[editLang] || "")}" />
-                      <button type="button" class="icon-btn ei-del" title="Entfernen" style="width:32px;height:32px;font-size:13px;">✕</button>
+                      <button type="button" class="icon-btn ei-del" title="Entfernen" style="width:30px;height:30px;font-size:13px;">✕</button>
                     </div>
                   `).join("")}
                 </div>
@@ -2427,9 +2545,13 @@
                     <div class="edit-step-card" data-step-idx="${i}">
                       <div class="edit-step-head">
                         <span class="step-num">${i + 1}</span>
+                        <span class="reorder-btns">
+                          <button type="button" class="move-btn es-up" title="Nach oben" ${i === 0 ? "disabled" : ""}>↑</button>
+                          <button type="button" class="move-btn es-down" title="Nach unten" ${i === draft.steps.length - 1 ? "disabled" : ""}>↓</button>
+                        </span>
                         <input type="text" class="es-title" placeholder="${escapeHtml(t().stepTitlePh)}" value="${escapeHtml(st.title[editLang] || "")}" />
-                        <input type="number" min="0" class="es-timer" placeholder="${escapeHtml(t().timerPh)}" value="${st.timerMinutes || ""}" style="width:82px; flex:none;" title="${escapeHtml(t().timerPh)}" />
-                        <button type="button" class="icon-btn es-del" title="Entfernen" style="width:32px;height:32px;font-size:13px;">✕</button>
+                        <input type="number" min="0" class="es-timer" placeholder="${escapeHtml(t().timerPh)}" value="${st.timerMinutes || ""}" style="width:76px; flex:none;" title="${escapeHtml(t().timerPh)}" />
+                        <button type="button" class="icon-btn es-del" title="Entfernen" style="width:30px;height:30px;font-size:13px;">✕</button>
                       </div>
                       <textarea rows="2" class="es-text" placeholder="${escapeHtml(t().stepTextPh)}">${escapeHtml(st.text[editLang] || "")}</textarea>
                       <div class="safety-toggles">
@@ -2473,7 +2595,7 @@
         `;
 
         modal.classList.remove("hidden");
-        document.getElementById("closeModalBtn").onclick = () => modal.classList.add("hidden");
+        document.getElementById("closeModalBtn").onclick = () => closeModalAndCleanup();
 
         if (!draft) {
           document.getElementById("goManualBtn").onclick = () => {
@@ -2532,7 +2654,7 @@
         }
 
         // ---- Bindings for Edit/Review Mode ----
-        document.getElementById("cancelDraftBtn").onclick = () => modal.classList.add("hidden");
+        document.getElementById("cancelDraftBtn").onclick = () => closeModalAndCleanup();
 
         // Switch editor language tab (DE / EN / TH) without losing inputs
         modal.querySelectorAll(".edit-lang-btn").forEach((btn) => {
@@ -2586,6 +2708,27 @@
           }
         };
 
+        // Delete cover photo button
+        const delCoverBtn = document.getElementById("deleteCoverPhotoBtn");
+        if (delCoverBtn) {
+          delCoverBtn.onclick = async () => {
+            syncTopFieldsToDraft();
+            const removedUrl = draft.image;
+            draft.image = "";
+            candidateImages = candidateImages.filter((x) => x !== removedUrl);
+            if (sessionUploadedUrls.has(removedUrl)) {
+              sessionUploadedUrls.delete(removedUrl);
+              await deleteImageFromRepo(removedUrl);
+              showToast(t().photoDeletedToast);
+            } else if (removedUrl && removedUrl.startsWith("/api/image?")) {
+              showToast(`${t().photoDeletedToast} · ${t().photoDeleteOnSaveHint}`);
+            } else {
+              showToast(t().photoDeletedToast);
+            }
+            renderModal();
+          };
+        }
+
         // Cover photo upload to private GitHub repo (aroi-data/images/)
         document.getElementById("uploadPhotoInput").onchange = async (e) => {
           const file = e.target.files?.[0];
@@ -2595,6 +2738,7 @@
           labelTxt.textContent = t().uploadingPhoto;
           try {
             const url = await uploadImageToRepo(file, draft.id || draft.title.en || "cover");
+            if (url.startsWith("/api/image?")) sessionUploadedUrls.add(url);
             draft.image = url;
             candidateImages = [url, ...candidateImages.filter((x) => x !== url)];
             showToast(t().uploadedToast);
@@ -2614,6 +2758,7 @@
           labelTxt.textContent = t().uploadingPhoto;
           try {
             const url = await uploadImageToRepo(file, `${draft.id || "step"}-step`);
+            if (url.startsWith("/api/image?")) sessionUploadedUrls.add(url);
             draft.stepImages.push({ url, caption: { de: "", en: "", th: "" } });
             showToast(t().uploadedToast);
             renderModal();
@@ -2623,15 +2768,21 @@
           }
         };
 
-        // Step photo captions & delete
+        // Step photo captions & delete (cleans up unsaved uploads immediately; saved ones on Save)
         modal.querySelectorAll(".step-photo-edit-row").forEach((row) => {
           const idx = Number(row.dataset.spIdx);
           row.querySelector(".esp-cap").oninput = (e) => {
             draft.stepImages[idx].caption[editLang] = e.target.value;
           };
-          row.querySelector(".esp-del").onclick = () => {
+          row.querySelector(".esp-del").onclick = async () => {
             syncTopFieldsToDraft();
+            const removedUrl = draft.stepImages[idx]?.url || "";
             draft.stepImages.splice(idx, 1);
+            if (sessionUploadedUrls.has(removedUrl)) {
+              sessionUploadedUrls.delete(removedUrl);
+              await deleteImageFromRepo(removedUrl);
+            }
+            showToast(t().photoDeletedToast);
             renderModal();
           };
         });
@@ -2653,6 +2804,18 @@
           };
           row.querySelector(".ei-name").oninput = (e) => {
             draft.ingredients[idx].name[editLang] = e.target.value;
+          };
+          row.querySelector(".ei-up").onclick = () => {
+            if (idx <= 0) return;
+            syncTopFieldsToDraft();
+            [draft.ingredients[idx - 1], draft.ingredients[idx]] = [draft.ingredients[idx], draft.ingredients[idx - 1]];
+            renderModal();
+          };
+          row.querySelector(".ei-down").onclick = () => {
+            if (idx >= draft.ingredients.length - 1) return;
+            syncTopFieldsToDraft();
+            [draft.ingredients[idx + 1], draft.ingredients[idx]] = [draft.ingredients[idx], draft.ingredients[idx + 1]];
+            renderModal();
           };
           row.querySelector(".ei-del").onclick = () => {
             syncTopFieldsToDraft();
@@ -2694,6 +2857,18 @@
               btn.classList.toggle("active");
             };
           });
+          card.querySelector(".es-up").onclick = () => {
+            if (idx <= 0) return;
+            syncTopFieldsToDraft();
+            [draft.steps[idx - 1], draft.steps[idx]] = [draft.steps[idx], draft.steps[idx - 1]];
+            renderModal();
+          };
+          card.querySelector(".es-down").onclick = () => {
+            if (idx >= draft.steps.length - 1) return;
+            syncTopFieldsToDraft();
+            [draft.steps[idx + 1], draft.steps[idx]] = [draft.steps[idx], draft.steps[idx + 1]];
+            renderModal();
+          };
           card.querySelector(".es-del").onclick = () => {
             syncTopFieldsToDraft();
             draft.steps.splice(idx, 1);
@@ -2738,6 +2913,11 @@
             }
 
             await saveRecipeToStore(draft);
+            const usedInSaved = new Set([draft.image, ...(draft.stepImages || []).map((s) => s.url)].filter(Boolean));
+            for (const u of sessionUploadedUrls) {
+              if (!usedInSaved.has(u)) deleteImageFromRepo(u);
+            }
+            sessionUploadedUrls.clear();
             modal.classList.add("hidden");
             state.activeRecipeId = draft.id;
             showToast(t().savedToast);
