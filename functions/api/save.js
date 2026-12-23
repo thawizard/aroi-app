@@ -30,7 +30,7 @@ function sanitizeRecipe(r) {
     stepImages: Array.isArray(r.stepImages)
       ? r.stepImages
           .filter((si) => si && si.url)
-          .slice(0, 6)
+          .slice(0, 8)
           .map((si) => ({
             url: si.url.toString().trim(),
             caption: ensureLang(si.caption, ""),
@@ -45,23 +45,28 @@ function sanitizeRecipe(r) {
     title: ensureLang(r.title, "Neues Rezept"),
     subtitle: ensureLang(r.subtitle, ""),
     ingredients: Array.isArray(r.ingredients)
-      ? r.ingredients.map((ing) => ({
-          amount: ing.amount === null || ing.amount === "" || isNaN(Number(ing.amount))
-            ? null
-            : Number(ing.amount),
-          unit: ensureLang(ing.unit, ""),
-          name: ensureLang(ing.name, ""),
-        }))
+      ? r.ingredients
+          .filter((ing) => ing && (ing.name?.de || ing.name?.en || ing.name?.th))
+          .map((ing) => ({
+            amount:
+              ing.amount === null || ing.amount === "" || isNaN(Number(ing.amount))
+                ? null
+                : Number(ing.amount),
+            unit: ensureLang(ing.unit, ""),
+            name: ensureLang(ing.name, ""),
+          }))
       : [],
     steps: Array.isArray(r.steps)
-      ? r.steps.map((st) => ({
-          title: ensureLang(st.title, ""),
-          text: ensureLang(st.text, ""),
-          safety: Array.isArray(st.safety)
-            ? [...new Set(st.safety.filter((s) => validSafety.has(s)))]
-            : ["kid"],
-          timerMinutes: Math.max(0, Number(st.timerMinutes) || 0),
-        }))
+      ? r.steps
+          .filter((st) => st && (st.text?.de || st.text?.en || st.text?.th || st.title?.de))
+          .map((st) => ({
+            title: ensureLang(st.title, ""),
+            text: ensureLang(st.text, ""),
+            safety: Array.isArray(st.safety)
+              ? [...new Set(st.safety.filter((s) => validSafety.has(s)))]
+              : ["kid"],
+            timerMinutes: Math.max(0, Number(st.timerMinutes) || 0),
+          }))
       : [],
   };
 }
@@ -74,9 +79,7 @@ async function mutateWithRetry(env, mutator, commitMessage) {
       await commitRecipesToGitHub(env, updated, sha, commitMessage);
       return updated;
     } catch (err) {
-      if (err.status === 409 && attempt === 0) {
-        continue; // Retry once on SHA conflict
-      }
+      if (err.status === 409 && attempt === 0) continue;
       throw err;
     }
   }
@@ -107,16 +110,17 @@ export async function onRequestPost(context) {
       env,
       (data) => {
         const idx = data.recipes.findIndex((x) => x.id === recipe.id);
-        if (idx >= 0) {
-          data.recipes[idx] = recipe;
-        } else {
-          data.recipes.unshift(recipe);
-        }
+        if (idx >= 0) data.recipes[idx] = recipe;
+        else data.recipes.unshift(recipe);
         return data;
       },
       `Aroi!: Rezept "${recipe.title.de || recipe.title.en}" gespeichert`
     );
-    return jsonResponse({ ok: true, recipe, recipes: updated.recipes });
+    return jsonResponse(
+      { ok: true, recipe, recipes: updated.recipes },
+      200,
+      pinCheck.setCookie ? { "Set-Cookie": pinCheck.setCookie } : {}
+    );
   } catch (err) {
     return jsonResponse({ error: "GITHUB_WRITE_ERROR", message: err.message }, 500);
   }

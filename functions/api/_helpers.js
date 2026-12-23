@@ -1,26 +1,59 @@
 // Shared utilities for Aroi! Cloudflare Pages Functions
 
-export function jsonResponse(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store, no-cache, must-revalidate",
-    },
+export function parseCookies(request) {
+  const header = request.headers.get("Cookie") || "";
+  const out = {};
+  for (const part of header.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx < 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    try {
+      out[key] = decodeURIComponent(val);
+    } catch {
+      out[key] = val;
+    }
+  }
+  return out;
+}
+
+export function makePinCookie(request, env) {
+  const expected = (env.FAMILY_PIN || "").trim();
+  if (!expected) return null;
+  const isHttps = request.url.startsWith("https://");
+  const secureFlag = isHttps ? "; Secure" : "";
+  return `aroi_pin=${encodeURIComponent(expected)}; Path=/api; HttpOnly; SameSite=Lax; Max-Age=31536000${secureFlag}`;
+}
+
+export function jsonResponse(data, status = 200, extraHeaders = {}) {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store, no-cache, must-revalidate",
   });
+  for (const [k, v] of Object.entries(extraHeaders)) {
+    if (v) headers.append(k, v);
+  }
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 export function checkPin(request, env) {
   const expected = (env.FAMILY_PIN || "").trim();
-  if (!expected) return { ok: true };
-  const provided = (request.headers.get("X-Family-Pin") || "").trim();
-  if (provided !== expected) {
+  if (!expected) return { ok: true, setCookie: null };
+
+  const headerPin = (request.headers.get("X-Family-Pin") || "").trim();
+  const cookies = parseCookies(request);
+  const cookiePin = (cookies.aroi_pin || "").trim();
+
+  if (headerPin !== expected && cookiePin !== expected) {
     return {
       ok: false,
       response: jsonResponse({ error: "PIN_REQUIRED", message: "Bitte Familien-PIN eingeben." }, 401),
     };
   }
-  return { ok: true };
+
+  // Refresh/set HttpOnly cookie so <img> tags (/api/image?file=...) authenticate seamlessly
+  const setCookie = cookiePin !== expected ? makePinCookie(request, env) : null;
+  return { ok: true, setCookie };
 }
 
 export function utf8ToBase64(str) {
@@ -63,7 +96,7 @@ export async function fetchRecipesFromGitHub(env) {
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
-      "User-Agent": "Aroi-Family-Cookbook/1.0",
+      "User-Agent": "Aroi-Family-Cookbook/2.0",
       "X-GitHub-Api-Version": "2022-11-28",
     },
   });
@@ -108,7 +141,7 @@ export async function commitRecipesToGitHub(env, data, sha, commitMessage) {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json",
-      "User-Agent": "Aroi-Family-Cookbook/1.0",
+      "User-Agent": "Aroi-Family-Cookbook/2.0",
       "X-GitHub-Api-Version": "2022-11-28",
     },
     body: JSON.stringify(payload),
@@ -122,4 +155,140 @@ export async function commitRecipesToGitHub(env, data, sha, commitMessage) {
   }
 
   return await res.json();
+}
+
+export async function uploadBinaryFileToGitHub(env, repoFilePath, base64Content, commitMessage) {
+  const { token, owner, repo, branch } = getGitHubConfig(env);
+  const encodedPath = repoFilePath.split("/").map(encodeURIComponent).join("/");
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+      "User-Agent": "Aroi-Family-Cookbook/2.0",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    body: JSON.stringify({
+      message: commitMessage || `Aroi!: Foto ${repoFilePath} hochgeladen`,
+      content: base64Content,
+      branch,
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`GitHub Foto-Upload Fehler (${res.status}): ${errText.slice(0, 200)}`);
+  }
+
+  return await res.json();
+}
+
+export async function searchOnlineFoodPhotos(query) {
+  const cleanQ = (query || "").trim();
+  if (!cleanQ) return [];
+
+  const results = [];
+  const seen = new Set();
+  const add = (url) => {
+    if (!url || typeof url !== "string") return;
+    if (seen.has(url)) return;
+    if (/\.(svg|tif|tiff|pdf|ico)(\?|$)/i.test(url)) return;
+    seen.add(url);
+    results.push(url);
+  };
+
+  // Source 1: Openverse (Creative Commons photos, great for food)
+  const openverseTask = (async () => {
+    const params = new URLSearchParams({
+      q: cleanQ,
+      page_size: "8",
+      mature: "false",
+    });
+    const res = await fetch(`https://api.openverse.org/v1/images/?${params.toString()}`, {
+      headers: {
+        "User-Agent": "AroiFamilyCookbook/2.0 (https://cloudflare.com)",
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(4500),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data?.results || [])
+      .filter((item) => (item.width || 600) >= 350)
+      .map((item) => item.thumbnail || item.url)
+      .filter(Boolean);
+  })();
+
+  // Source 2: Wikimedia Commons (reliable, high-res, properly encoded params)
+  const wikimediaTask = (async () => {
+    const params = new URLSearchParams({
+      action: "query",
+      generator: "search",
+      gsrsearch: `${cleanQ} food`,
+      gsrnamespace: "6",
+      gsrlimit: "10",
+      prop: "imageinfo",
+      iiprop: "url|mime|size",
+      iiurlwidth: "900",
+      format: "json",
+    });
+    const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`, {
+      headers: {
+        "User-Agent": "AroiFamilyCookbook/2.0 (https://cloudflare.com)",
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(4500),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const pages = Object.values(data?.query?.pages || {});
+    return pages
+      .map((p) => p?.imageinfo?.[0])
+      .filter((info) => info && /^image\/(jpeg|png|webp)$/i.test(info.mime || "") && (info.width || 0) >= 350)
+      .map((info) => info.thumburl || info.url)
+      .filter(Boolean);
+  })();
+
+  const [ov, wm] = await Promise.allSettled([openverseTask, wikimediaTask]);
+  if (ov.status === "fulfilled") ov.value.forEach(add);
+  if (wm.status === "fulfilled") wm.value.forEach(add);
+
+  // If still empty, retry Wikimedia without appending "food" (helps for German/Thai queries)
+  if (results.length === 0) {
+    try {
+      const params = new URLSearchParams({
+        action: "query",
+        generator: "search",
+        gsrsearch: cleanQ,
+        gsrnamespace: "6",
+        gsrlimit: "8",
+        prop: "imageinfo",
+        iiprop: "url|mime|size",
+        iiurlwidth: "900",
+        format: "json",
+      });
+      const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`, {
+        headers: {
+          "User-Agent": "AroiFamilyCookbook/2.0 (https://cloudflare.com)",
+          Accept: "application/json",
+        },
+        signal: AbortSignal.timeout(4000),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const pages = Object.values(data?.query?.pages || {});
+        pages
+          .map((p) => p?.imageinfo?.[0])
+          .filter((info) => info && /^image\/(jpeg|png|webp)$/i.test(info.mime || "") && (info.width || 0) >= 300)
+          .forEach((info) => add(info.thumburl || info.url));
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return results.slice(0, 12);
 }

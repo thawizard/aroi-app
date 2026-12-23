@@ -1,4 +1,4 @@
-import { checkPin, jsonResponse } from "./_helpers.js";
+import { checkPin, jsonResponse, searchOnlineFoodPhotos } from "./_helpers.js";
 
 function resolveUrl(raw, base) {
   if (!raw || typeof raw !== "string") return "";
@@ -93,33 +93,6 @@ function extractImagesAndJsonLd(html, pageUrl) {
   };
 }
 
-async function searchWikimediaImages(query) {
-  if (!query || !query.trim()) return [];
-  try {
-    const url =
-      `https://commons.wikimedia.org/w/api.php?action=query&generator=search` +
-      `&gsrsearch=filetype:bitmap+${encodeURIComponent(query.trim())}` +
-      `&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json`;
-
-    const res = await fetch(url, {
-      headers: {
-        "User-Agent": "AroiFamilyCookbook/1.0 (https://cloudflare.com)",
-        Accept: "application/json",
-      },
-      signal: AbortSignal.timeout(4500),
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
-    const pages = Object.values(data?.query?.pages || {});
-    return pages
-      .map((p) => p?.imageinfo?.[0]?.thumburl || p?.imageinfo?.[0]?.url)
-      .filter((u) => u && !/\.(svg|tif|tiff|pdf)(\?|$)/i.test(u))
-      .slice(0, 6);
-  } catch {
-    return [];
-  }
-}
-
 async function callGeminiWithFallback({ apiKey, prompt, env }) {
   const primaryModel = (env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
   const thinkingLevel = (env.GEMINI_THINKING_LEVEL || "low").trim().toLowerCase();
@@ -169,7 +142,7 @@ async function callGeminiWithFallback({ apiKey, prompt, env }) {
         });
       } catch (err) {
         lastError = `${currentModel} (Timeout/Netzwerk): ${err.message}`;
-        break; // Nächstes Modell probieren
+        break;
       }
 
       if (gemRes.ok) {
@@ -180,21 +153,9 @@ async function callGeminiWithFallback({ apiKey, prompt, env }) {
       const errText = await gemRes.text();
       lastError = `${currentModel} (${gemRes.status}): ${errText.slice(0, 180)}`;
 
-      // Bei 400 mit thinkingConfig nochmal ohne thinkingConfig probieren
-      if (gemRes.status === 400 && generationConfig.thinkingConfig) {
-        continue;
-      }
-
-      // Bei 404/429/500/503 nächstes Modell in der Liste probieren
-      if ([404, 429, 500, 503].includes(gemRes.status)) {
-        break;
-      }
-
-      // Bei echtem Auth-Fehler (401/403) direkt abbrechen
-      if ([401, 403].includes(gemRes.status)) {
-        throw new Error(lastError);
-      }
-
+      if (gemRes.status === 400 && generationConfig.thinkingConfig) continue;
+      if ([404, 429, 500, 503].includes(gemRes.status)) break;
+      if ([401, 403].includes(gemRes.status)) throw new Error(lastError);
       break;
     }
   }
@@ -238,7 +199,7 @@ export async function onRequestPost(context) {
     try {
       const pageRes = await fetch(sourceUrl, {
         headers: {
-          "User-Agent": "Mozilla/5.0 (compatible; AroiCookbookBot/1.0; +https://cloudflare.com)",
+          "User-Agent": "Mozilla/5.0 (compatible; AroiCookbookBot/2.0; +https://cloudflare.com)",
           Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
           "Accept-Language": "de,en;q=0.9,th;q=0.8",
         },
@@ -346,9 +307,8 @@ ${extractedText}`;
 
     const imageSearchQuery = (parsed.imageSearchQuery || parsed.title?.en || parsed.title?.de || "").trim();
 
-    // Wenn kein Link-Bild vorhanden (z. B. bei kopiertem Text), automatisch Fotos suchen
     if (candidateImages.length === 0 && imageSearchQuery) {
-      candidateImages = await searchWikimediaImages(imageSearchQuery);
+      candidateImages = await searchOnlineFoodPhotos(imageSearchQuery);
     }
 
     const recipe = {
@@ -368,13 +328,17 @@ ${extractedText}`;
       steps: Array.isArray(parsed.steps) ? parsed.steps : [],
     };
 
-    return jsonResponse({
-      ok: true,
-      usedModel,
-      recipe,
-      candidateImages,
-      imageSearchQuery,
-    });
+    return jsonResponse(
+      {
+        ok: true,
+        usedModel,
+        recipe,
+        candidateImages,
+        imageSearchQuery,
+      },
+      200,
+      pinCheck.setCookie ? { "Set-Cookie": pinCheck.setCookie } : {}
+    );
   } catch (err) {
     return jsonResponse(
       { error: "GEMINI_ERROR", message: `Rezept konnte nicht ausgewertet werden: ${err.message}` },
