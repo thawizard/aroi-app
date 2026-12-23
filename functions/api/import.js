@@ -175,7 +175,13 @@ export async function onRequestPost(context) {
     }
   }
 
-  const model = (env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+  const primaryModel = (env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
+  const modelQueue = [...new Set([
+    primaryModel,
+    "gemini-3.5-flash-lite",
+    "gemini-helium",
+    "gemini-3.1-flash-lite",
+  ])];
 
   const prompt = `Du bist der Redakteur für das Familien-Kochbuch "Aroi!".
 Erstelle aus dem folgenden Rezept-Material ein vollständiges, sauber strukturiertes JSON-Rezept in DREI Sprachen:
