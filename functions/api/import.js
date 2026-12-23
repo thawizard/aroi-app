@@ -31,7 +31,7 @@ function extractImagesAndJsonLd(html, pageUrl) {
     while ((m = re.exec(html)) !== null) addImg(m[1]);
   }
 
-  // 2. JSON-LD Recipe blocks (goldmine for recipe sites!)
+  // 2. JSON-LD Recipe blocks
   const jsonLdBlocks = [];
   const ldRegex = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   let ldMatch;
@@ -65,7 +65,7 @@ function extractImagesAndJsonLd(html, pageUrl) {
     }
   }
 
-  // 3. Fallback <img> tags in article/body
+  // 3. Fallback <img> tags
   const imgRegex = /<img[^>]+(?:src|data-src|data-lazy-src)=["']([^"']+)["'][^>]*>/gi;
   let im;
   while ((im = imgRegex.exec(html)) !== null && images.length < 10) {
@@ -91,6 +91,115 @@ function extractImagesAndJsonLd(html, pageUrl) {
     jsonLdText: jsonLdBlocks.join("\n").slice(0, 12000),
     cleanText: text.slice(0, 14000),
   };
+}
+
+async function searchWikimediaImages(query) {
+  if (!query || !query.trim()) return [];
+  try {
+    const url =
+      `https://commons.wikimedia.org/w/api.php?action=query&generator=search` +
+      `&gsrsearch=filetype:bitmap+${encodeURIComponent(query.trim())}` +
+      `&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json`;
+
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "AroiFamilyCookbook/1.0 (https://cloudflare.com)",
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(4500),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const pages = Object.values(data?.query?.pages || {});
+    return pages
+      .map((p) => p?.imageinfo?.[0]?.thumburl || p?.imageinfo?.[0]?.url)
+      .filter((u) => u && !/\.(svg|tif|tiff|pdf)(\?|$)/i.test(u))
+      .slice(0, 6);
+  } catch {
+    return [];
+  }
+}
+
+async function callGeminiWithFallback({ apiKey, prompt, env }) {
+  const primaryModel = (env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
+  const thinkingLevel = (env.GEMINI_THINKING_LEVEL || "low").trim().toLowerCase();
+
+  const modelQueue = [
+    ...new Set([
+      primaryModel,
+      "gemini-3.5-flash-lite",
+      "gemini-helium",
+      "gemini-3.5-flash",
+      "gemini-3.1-flash-lite",
+      "gemini-2.5-flash",
+    ]),
+  ];
+
+  let lastError = "";
+
+  for (const currentModel of modelQueue) {
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(currentModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const baseConfig = {
+      temperature: 0.25,
+      responseMimeType: "application/json",
+    };
+
+    const wantsThinking =
+      thinkingLevel &&
+      (currentModel.startsWith("gemini-helium") ||
+        currentModel.startsWith("gemini-3") ||
+        currentModel.startsWith("gemini-4"));
+
+    const attemptConfigs = wantsThinking
+      ? [{ ...baseConfig, thinkingConfig: { thinkingLevel } }, baseConfig]
+      : [baseConfig];
+
+    for (const generationConfig of attemptConfigs) {
+      let gemRes;
+      try {
+        gemRes = await fetch(geminiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig,
+          }),
+          signal: AbortSignal.timeout(25000),
+        });
+      } catch (err) {
+        lastError = `${currentModel} (Timeout/Netzwerk): ${err.message}`;
+        break; // Nächstes Modell probieren
+      }
+
+      if (gemRes.ok) {
+        const gemData = await gemRes.json();
+        return { gemData, usedModel: currentModel };
+      }
+
+      const errText = await gemRes.text();
+      lastError = `${currentModel} (${gemRes.status}): ${errText.slice(0, 180)}`;
+
+      // Bei 400 mit thinkingConfig nochmal ohne thinkingConfig probieren
+      if (gemRes.status === 400 && generationConfig.thinkingConfig) {
+        continue;
+      }
+
+      // Bei 404/429/500/503 nächstes Modell in der Liste probieren
+      if ([404, 429, 500, 503].includes(gemRes.status)) {
+        break;
+      }
+
+      // Bei echtem Auth-Fehler (401/403) direkt abbrechen
+      if ([401, 403].includes(gemRes.status)) {
+        throw new Error(lastError);
+      }
+
+      break;
+    }
+  }
+
+  throw new Error(`Alle Gemini-Modelle aktuell ausgelastet oder nicht erreichbar (${lastError})`);
 }
 
 export async function onRequestPost(context) {
@@ -175,14 +284,6 @@ export async function onRequestPost(context) {
     }
   }
 
-  const primaryModel = (env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
-  const modelQueue = [...new Set([
-    primaryModel,
-    "gemini-3.5-flash-lite",
-    "gemini-helium",
-    "gemini-3.1-flash-lite",
-  ])];
-
   const prompt = `Du bist der Redakteur für das Familien-Kochbuch "Aroi!".
 Erstelle aus dem folgenden Rezept-Material ein vollständiges, sauber strukturiertes JSON-Rezept in DREI Sprachen:
 - Deutsch ("de")
@@ -203,7 +304,7 @@ WICHTIGE REGELN FÜR DIE FAMILIE:
    - Rechne US-Cups nach Möglichkeit für "de" und "th" sinnvoll in Gramm/ml um (oder gib klare metrische Werte für alle an, damit die Zahl in allen Sprachen zur Einheit passt!).
 4. Wenn ein Schritt eine konkrete Back-, Koch- oder Wartezeit in Minuten hat, trage diese Zahl in "timerMinutes" ein (sonst 0).
 5. Wähle genau eine Kategorie aus: "baking", "main", "thai", "breakfast", "snacks".
-6. Erzeuge ein kurzes englisches Suchwort "imageSearchQuery" (2–4 Wörter) für das fertige Gericht, falls noch ein Foto gesucht werden soll.
+6. Erzeuge ein kurzes, treffendes englisches Suchwort "imageSearchQuery" (2–4 Wörter, z. B. "chocolate chip cookies" oder "thai pad kra pao") für die automatische Fotosuche.
 
 Antworte AUSSCHLIESSLICH mit validem JSON in exakt diesem Schema:
 {
@@ -238,31 +339,17 @@ REZEPT-MATERIAL:
 ${extractedText}`;
 
   try {
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const gemRes = await fetch(geminiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.25,
-          responseMimeType: "application/json",
-        },
-      }),
-    });
-
-    if (!gemRes.ok) {
-      const errText = await gemRes.text();
-      return jsonResponse(
-        { error: "GEMINI_ERROR", message: `Gemini API Fehler (${gemRes.status}): ${errText.slice(0, 220)}` },
-        502
-      );
-    }
-
-    const gemData = await gemRes.json();
+    const { gemData, usedModel } = await callGeminiWithFallback({ apiKey, prompt, env });
     const textOut = gemData?.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const cleanedJson = textOut.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
     const parsed = JSON.parse(cleanedJson);
+
+    const imageSearchQuery = (parsed.imageSearchQuery || parsed.title?.en || parsed.title?.de || "").trim();
+
+    // Wenn kein Link-Bild vorhanden (z. B. bei kopiertem Text), automatisch Fotos suchen
+    if (candidateImages.length === 0 && imageSearchQuery) {
+      candidateImages = await searchWikimediaImages(imageSearchQuery);
+    }
 
     const recipe = {
       id: `${(parsed.id || "recipe").toLowerCase().replace(/[^a-z0-9-]/g, "-")}-${Date.now().toString(36).slice(-4)}`,
@@ -283,14 +370,15 @@ ${extractedText}`;
 
     return jsonResponse({
       ok: true,
+      usedModel,
       recipe,
       candidateImages,
-      imageSearchQuery: parsed.imageSearchQuery || recipe.title.en || "",
+      imageSearchQuery,
     });
   } catch (err) {
     return jsonResponse(
-      { error: "PARSE_ERROR", message: `Rezept konnte nicht ausgewertet werden: ${err.message}` },
-      500
+      { error: "GEMINI_ERROR", message: `Rezept konnte nicht ausgewertet werden: ${err.message}` },
+      502
     );
   }
 }
