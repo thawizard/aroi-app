@@ -125,7 +125,7 @@ export async function fetchRecipesFromGitHub(env) {
   if (res.status === 404) {
     return {
       sha: null,
-      data: { version: 1, updatedAt: new Date().toISOString(), recipes: [] },
+      data: { version: 1, updatedAt: new Date().toISOString(), chefs: [...DEFAULT_CHEFS], recipes: [] },
     };
   }
 
@@ -136,8 +136,9 @@ export async function fetchRecipesFromGitHub(env) {
 
   const fileObj = await res.json();
   const rawJson = base64ToUtf8(fileObj.content || "");
-  const parsed = rawJson ? JSON.parse(rawJson) : { version: 1, recipes: [] };
+  const parsed = rawJson ? JSON.parse(rawJson) : { version: 1, chefs: [...DEFAULT_CHEFS], recipes: [] };
   if (!Array.isArray(parsed.recipes)) parsed.recipes = [];
+  if (!Array.isArray(parsed.chefs)) parsed.chefs = [...DEFAULT_CHEFS];
 
   return { sha: fileObj.sha, data: parsed };
 }
@@ -407,4 +408,23 @@ export async function deleteFileFromGitHub(env, repoFilePath, commitMessage) {
   }
 
   return { deleted: true };
+}
+
+export const DEFAULT_CHEFS = ["Patrick", "Par", "Jake", "Nate"];
+
+export function normalizeChefs(raw) {
+  if (!Array.isArray(raw)) {
+    return [...DEFAULT_CHEFS];
+  }
+  const seen = new Set();
+  const out = [];
+  for (const item of raw) {
+    const name = (item ?? "").toString().trim().slice(0, 40);
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(name);
+  }
+  return out;
 }

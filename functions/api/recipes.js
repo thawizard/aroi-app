@@ -1,4 +1,4 @@
-import { fetchRecipesFromGitHub, jsonResponse, verifyPinStatus } from "./_helpers.js";
+import { fetchRecipesFromGitHub, jsonResponse, normalizeChefs, verifyPinStatus } from "./_helpers.js";
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -13,6 +13,7 @@ export async function onRequestGet(context) {
         pinProtected: pinStatus.pinProtected,
         authenticated: pinStatus.authenticated,
         updatedAt: data.updatedAt || null,
+        chefs: normalizeChefs(data.chefs),
         recipes: data.recipes || [],
       },
       200,

@@ -319,9 +319,237 @@
       margin-bottom: 22px;
     }
 
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
     .search-box {
       position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chef-filter-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .chef-filter-btn {
+      height: 46px;
+      min-width: 46px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: #8C7366;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .chef-filter-btn svg {
+      width: 21px;
+      height: 21px;
+      fill: currentColor;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .chef-filter-btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--peach);
+      color: var(--peach-text);
+    }
+
+    .chef-filter-btn:active {
+      transform: scale(0.96);
+    }
+
+    .chef-filter-btn.active {
+      background: var(--lavender-bg);
+      border-color: var(--lavender);
+      color: var(--lavender-text);
+      padding: 0 14px;
+    }
+
+    .chef-filter-clear {
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(86, 63, 163, 0.14);
+      font-size: 11px;
+      margin-left: 2px;
+    }
+
+    .chef-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 55;
+      min-width: 225px;
+      max-width: 280px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 14px 34px rgba(100, 75, 55, 0.16);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chef-popover-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 4px 10px 6px;
+      border-bottom: 1px dashed var(--border);
+      margin-bottom: 2px;
+    }
+
+    .chef-opt {
       width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+
+    .chef-opt:hover {
+      background: var(--surface-soft);
+    }
+
+    .chef-opt.active {
+      background: var(--lavender-bg);
+      color: var(--lavender-text);
+      font-weight: 800;
+    }
+
+    .chef-opt-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .chef-opt-left svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+      opacity: 0.8;
+      flex-shrink: 0;
+    }
+
+    .chef-count {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #F4ECE4;
+      color: var(--muted);
+    }
+
+    .chef-opt.active .chef-count {
+      background: rgba(86, 63, 163, 0.15);
+      color: var(--lavender-text);
+    }
+
+    .chef-popover-footer {
+      border-top: 1px dashed var(--border);
+      margin-top: 4px;
+      padding-top: 6px;
+    }
+
+    .chef-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--lavender-bg);
+      color: var(--lavender-text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .chef-pill svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .detail-chef-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .detail-chef-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--lavender-bg);
+      color: var(--lavender-text);
+      border: 1.5px solid #DDD4FA;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .detail-chef-badge:hover {
+      background: #E5DDFF;
+    }
+
+    .detail-chef-badge svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .chef-manage-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chef-manage-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFDFB;
+      font-weight: 700;
     }
 
     .search-box input {
@@ -1319,10 +1547,16 @@
     <!-- Home Grid View -->
     <section id="homeView">
       <div class="controls">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input type="search" id="searchInput" placeholder="Rezept oder Zutat suchen..." autocomplete="off" />
-          <button class="search-clear hidden" id="searchClearBtn" title="Leeren">✕</button>
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="search" id="searchInput" placeholder="Rezept oder Zutat suchen..." autocomplete="off" />
+            <button class="search-clear hidden" id="searchClearBtn" title="Leeren">✕</button>
+          </div>
+          <div class="chef-filter-wrap" id="chefFilterWrap">
+            <button type="button" class="chef-filter-btn" id="chefFilterBtn" aria-haspopup="true" aria-expanded="false"></button>
+            <div class="chef-popover hidden" id="chefPopover" role="menu"></div>
+          </div>
         </div>
         <div class="chips" id="categoryChips"></div>
       </div>
@@ -1341,6 +1575,9 @@
 
   <!-- PIN Modal -->
   <div id="pinModal" class="modal-backdrop hidden"></div>
+
+  <!-- Chefs Manager Modal -->
+  <div id="chefsModal" class="modal-backdrop hidden"></div>
 
   <div id="toast" class="toast hidden"></div>
 
@@ -1436,6 +1673,17 @@
         confirmLock: "Familien-Modus sperren und in den Gast-Modus wechseln?",
         pinBtn: "Öffnen",
         pinWrong: "Die PIN stimmt leider nicht.",
+        chefLabel: "Küchenchef",
+        chefBy: "Küchenchef:",
+        chefFilterTitle: "Nach Küchenchef filtern",
+        chefAll: "Alle Küchenchefs",
+        chefNone: "— Keiner gewählt —",
+        manageChefsBtn: "✏️ Personen verwalten",
+        manageChefsTitle: "Küchenchefs verwalten",
+        manageChefsDesc: "Namen ändern, neue Familienmitglieder hinzufügen oder entfernen. Umbenannte Namen werden automatisch in allen Rezepten aktualisiert.",
+        addChefPlaceholder: "Neuer Name (z. B. Oma)...",
+        addChefBtn: "+ Hinzufügen",
+        chefsSavedToast: "✅ Personen gespeichert!",
         demoBanner: "Lokal / Demo-Modus: Änderungen werden in diesem Browser gespeichert."
       },
       en: {
@@ -1525,6 +1773,17 @@
         confirmLock: "Lock family mode and switch to guest view?",
         pinBtn: "Unlock",
         pinWrong: "Incorrect PIN, please try again.",
+        chefLabel: "Chef",
+        chefBy: "Chef:",
+        chefFilterTitle: "Filter by chef",
+        chefAll: "All chefs",
+        chefNone: "— None selected —",
+        manageChefsBtn: "✏️ Manage chefs",
+        manageChefsTitle: "Manage Chefs",
+        manageChefsDesc: "Rename, add, or remove family chefs. Renamed names update automatically across all recipes.",
+        addChefPlaceholder: "New name (e.g. Grandma)...",
+        addChefBtn: "+ Add",
+        chefsSavedToast: "✅ Chefs saved!",
         demoBanner: "Local / Demo Mode: Changes are saved in this browser."
       },
       th: {
@@ -1614,11 +1873,22 @@
         confirmLock: "ต้องการล็อกโหมดครอบครัวและสลับเป็นโหมดผู้เยี่ยมชมไหม?",
         pinBtn: "เข้าใช้งาน",
         pinWrong: "รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง",
+        chefLabel: "เชฟ",
+        chefBy: "เชฟ:",
+        chefFilterTitle: "กรองตามเชฟ",
+        chefAll: "เชฟทุกคน",
+        chefNone: "— ยังไม่ระบุ —",
+        manageChefsBtn: "✏️ จัดการรายชื่อเชฟ",
+        manageChefsTitle: "จัดการรายชื่อเชฟ",
+        manageChefsDesc: "เปลี่ยนชื่อ เพิ่ม หรือลบรายชื่อเชฟในครอบครัว หากเปลี่ยนชื่อ ระบบจะอัปเดตให้ทุกสูตรอัตโนมัติ",
+        addChefPlaceholder: "เพิ่มชื่อใหม่...",
+        addChefBtn: "+ เพิ่ม",
+        chefsSavedToast: "✅ บันทึกรายชื่อเชฟแล้ว!",
         demoBanner: "โหมดทดลองใช้งานในเครื่อง: ข้อมูลจะเก็บไว้ในเบราว์เซอร์นี้"
       }
     };
 
-    const FALLBACK_RECIPES = [{"id": "christmas-cookies-vanilla", "category": "baking", "image": "https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1000&q=80", "stepImages": [], "prepMinutes": 25, "cookMinutes": 10, "ovenTemp": "180°C / 160°C Umluft", "servings": 40, "servingsUnit": {"de": "Plätzchen", "en": "cookies", "th": "ชิ้น"}, "sourceUrl": "", "title": {"de": "Weihnachtsplätzchen (Vanille-Ausstechplätzchen)", "en": "Christmas Cookies (Vanilla Sugar Cookies)", "th": "คุกกี้คริสต์มาส (คุกกี้เนยวานิลลา)"}, "subtitle": {"de": "Klassische Vanille-Plätzchen, die beim Backen perfekt in Form bleiben – ganz ohne Kühlzeit!", "en": "Classic cut-out vanilla biscuits that hold sharp edges with no chill time.", "th": "คุกกี้เนยวานิลลาสุดคลาสสิก อบแล้วทรงสวยคมชัด ไม่ต้องแช่แป้งให้เสียเวลา!"}, "ingredients": [{"amount": 225, "unit": {"de": "g", "en": "g", "th": "กรัม"}, "name": {"de": "weiche Butter", "en": "unsalted butter, softened", "th": "เนยจืดนิ่ม"}}, {"amount": 200, "unit": {"de": "g", "en": "g", "th": "กรัม"}, "name": {"de": "feiner Zucker", "en": "caster sugar", "th": "น้ำตาลทรายละเอียด"}}, {"amount": 1.5, "unit": {"de": "TL", "en": "tsp", "th": "ช้อนชา"}, "name": {"de": "Vanilleextrakt", "en": "vanilla extract", "th": "กลิ่นวานิลลา"}}, {"amount": 1, "unit": {"de": "Stück", "en": "large", "th": "ฟอง"}, "name": {"de": "Ei", "en": "egg", "th": "ไข่ไก่"}}, {"amount": 375, "unit": {"de": "g", "en": "g", "th": "กรัม"}, "name": {"de": "Weizenmehl", "en": "all-purpose flour", "th": "แป้งสาลีอเนกประสงค์"}}, {"amount": 0.75, "unit": {"de": "TL", "en": "tsp", "th": "ช้อนชา"}, "name": {"de": "Backpulver", "en": "baking powder", "th": "ผงฟู"}}], "steps": [{"title": {"de": "Vorbereiten", "en": "Prep", "th": "เตรียมเตาอบ"}, "text": {"de": "Backofen auf 180 °C (160 °C Umluft) vorheizen und 2 Bleche mit Backpapier auslegen.", "en": "Preheat oven to 180°C (160°C fan) and line 2 trays.", "th": "วอร์มเตาอบที่ 180°C และปูกระดาษไข 2 ถาด"}, "safety": ["hot", "adult"], "timerMinutes": 0}, {"title": {"de": "Teig rühren & ausstechen", "en": "Mix & cut shapes", "th": "ผสมแป้งและกดพิมพ์"}, "text": {"de": "Butter und Zucker cremig rühren, Ei & Vanille dazu, dann Mehl & Backpulver untermischen. Ausrollen und ausstechen!", "en": "Cream butter and sugar, add egg & vanilla, then mix in flour & baking powder. Roll and cut out shapes!", "th": "ตีเนยกับน้ำตาล ใส่ไข่และวานิลลา ตามด้วยแป้งและผงฟู รีดแป้งแล้วกดพิมพ์เลย!"}, "safety": ["appliance", "kid"], "timerMinutes": 0}, {"title": {"de": "Backen", "en": "Bake", "th": "นำเข้าอบ"}, "text": {"de": "10 Minuten goldgelb backen. Ofenhandschuhe anziehen!", "en": "Bake for 10 minutes until pale golden. Wear oven mitts!", "th": "อบ 10 นาทีจนขอบเหลืองทอง ใส่ถุงมือกันร้อนด้วยนะ!"}, "safety": ["hot", "adult"], "timerMinutes": 10}]}];
+    const FALLBACK_RECIPES = [{"id": "christmas-cookies-vanilla", "chef": "Par", "category": "baking", "image": "https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1000&q=80", "stepImages": [], "prepMinutes": 25, "cookMinutes": 10, "ovenTemp": "180°C / 160°C Umluft", "servings": 40, "servingsUnit": {"de": "Plätzchen", "en": "cookies", "th": "ชิ้น"}, "sourceUrl": "", "title": {"de": "Weihnachtsplätzchen (Vanille-Ausstechplätzchen)", "en": "Christmas Cookies (Vanilla Sugar Cookies)", "th": "คุกกี้คริสต์มาส (คุกกี้เนยวานิลลา)"}, "subtitle": {"de": "Klassische Vanille-Plätzchen, die beim Backen perfekt in Form bleiben – ganz ohne Kühlzeit!", "en": "Classic cut-out vanilla biscuits that hold sharp edges with no chill time.", "th": "คุกกี้เนยวานิลลาสุดคลาสสิก อบแล้วทรงสวยคมชัด ไม่ต้องแช่แป้งให้เสียเวลา!"}, "ingredients": [{"amount": 225, "unit": {"de": "g", "en": "g", "th": "กรัม"}, "name": {"de": "weiche Butter", "en": "unsalted butter, softened", "th": "เนยจืดนิ่ม"}}, {"amount": 200, "unit": {"de": "g", "en": "g", "th": "กรัม"}, "name": {"de": "feiner Zucker", "en": "caster sugar", "th": "น้ำตาลทรายละเอียด"}}, {"amount": 1.5, "unit": {"de": "TL", "en": "tsp", "th": "ช้อนชา"}, "name": {"de": "Vanilleextrakt", "en": "vanilla extract", "th": "กลิ่นวานิลลา"}}, {"amount": 1, "unit": {"de": "Stück", "en": "large", "th": "ฟอง"}, "name": {"de": "Ei", "en": "egg", "th": "ไข่ไก่"}}, {"amount": 375, "unit": {"de": "g", "en": "g", "th": "กรัม"}, "name": {"de": "Weizenmehl", "en": "all-purpose flour", "th": "แป้งสาลีอเนกประสงค์"}}, {"amount": 0.75, "unit": {"de": "TL", "en": "tsp", "th": "ช้อนชา"}, "name": {"de": "Backpulver", "en": "baking powder", "th": "ผงฟู"}}], "steps": [{"title": {"de": "Vorbereiten", "en": "Prep", "th": "เตรียมเตาอบ"}, "text": {"de": "Backofen auf 180 °C (160 °C Umluft) vorheizen und 2 Bleche mit Backpapier auslegen.", "en": "Preheat oven to 180°C (160°C fan) and line 2 trays.", "th": "วอร์มเตาอบที่ 180°C และปูกระดาษไข 2 ถาด"}, "safety": ["hot", "adult"], "timerMinutes": 0}, {"title": {"de": "Teig rühren & ausstechen", "en": "Mix & cut shapes", "th": "ผสมแป้งและกดพิมพ์"}, "text": {"de": "Butter und Zucker cremig rühren, Ei & Vanille dazu, dann Mehl & Backpulver untermischen. Ausrollen und ausstechen!", "en": "Cream butter and sugar, add egg & vanilla, then mix in flour & baking powder. Roll and cut out shapes!", "th": "ตีเนยกับน้ำตาล ใส่ไข่และวานิลลา ตามด้วยแป้งและผงฟู รีดแป้งแล้วกดพิมพ์เลย!"}, "safety": ["appliance", "kid"], "timerMinutes": 0}, {"title": {"de": "Backen", "en": "Bake", "th": "นำเข้าอบ"}, "text": {"de": "10 Minuten goldgelb backen. Ofenhandschuhe anziehen!", "en": "Bake for 10 minutes until pale golden. Wear oven mitts!", "th": "อบ 10 นาทีจนขอบเหลืองทอง ใส่ถุงมือกันร้อนด้วยนะ!"}, "safety": ["hot", "adult"], "timerMinutes": 10}]}];
 
     // =========================================================================
     // 2. PLAYFUL COLORFUL MORPHING SUBTITLE (changes on every view/page switch!)
@@ -1694,14 +1964,28 @@
     // =========================================================================
     // 3. APP STATE
     // =========================================================================
+    const DEFAULT_CHEFS = ["Patrick", "Par", "Jake", "Nate"];
+
+    function shuffleArray(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
     const state = {
       lang: localStorage.getItem("aroi_lang") || "de",
       pin: localStorage.getItem("aroi_pin") || "",
       backendLive: false,
       pinProtected: false,
       isUnlocked: false,
+      chefs: [...DEFAULT_CHEFS],
       recipes: [],
       category: "all",
+      chefFilter: "all",
+      chefPopoverOpen: false,
       search: "",
       activeRecipeId: null,
       portionScale: 1,
@@ -1782,7 +2066,8 @@
               state.pin = "";
               localStorage.removeItem("aroi_pin");
             }
-            state.recipes = data.recipes;
+            state.chefs = Array.isArray(data.chefs) ? data.chefs : [...DEFAULT_CHEFS];
+            state.recipes = shuffleArray(data.recipes);
             document.getElementById("modeBanner").classList.add("hidden");
             render(true);
             return;
@@ -1795,8 +2080,11 @@
       state.backendLive = false;
       state.pinProtected = false;
       state.isUnlocked = true;
+      const savedChefs = localStorage.getItem("aroi_local_chefs");
+      state.chefs = savedChefs ? JSON.parse(savedChefs) : [...DEFAULT_CHEFS];
       const savedLocal = localStorage.getItem("aroi_local_recipes");
-      state.recipes = savedLocal ? JSON.parse(savedLocal) : structuredClone(FALLBACK_RECIPES);
+      const rawLocal = savedLocal ? JSON.parse(savedLocal) : structuredClone(FALLBACK_RECIPES);
+      state.recipes = shuffleArray(rawLocal);
       const banner = document.getElementById("modeBanner");
       banner.textContent = t().demoBanner;
       banner.classList.remove("hidden");
@@ -1817,7 +2105,10 @@
         }
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.message || "Speicherfehler");
-        state.recipes = data.recipes;
+        if (Array.isArray(data.chefs)) state.chefs = data.chefs;
+        const idx = state.recipes.findIndex((r) => r.id === recipe.id);
+        if (idx >= 0) state.recipes[idx] = data.recipe || recipe;
+        else state.recipes.unshift(data.recipe || recipe);
       } else {
         const idx = state.recipes.findIndex((r) => r.id === recipe.id);
         if (idx >= 0) state.recipes[idx] = recipe;
@@ -1835,10 +2126,51 @@
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.message || "Löschfehler");
-        state.recipes = data.recipes;
+        state.recipes = state.recipes.filter((r) => r.id !== id);
       } else {
         state.recipes = state.recipes.filter((r) => r.id !== id);
         localStorage.setItem("aroi_local_recipes", JSON.stringify(state.recipes));
+      }
+    }
+
+    async function saveChefsToStore(newChefs, renames = {}) {
+      if (state.backendLive) {
+        const res = await fetch("/api/chefs", {
+          method: "POST",
+          headers: apiHeaders(),
+          credentials: "same-origin",
+          body: JSON.stringify({ chefs: newChefs, renames })
+        });
+        if (res.status === 401) {
+          openPinModal(true);
+          throw new Error(t().pinWrong);
+        }
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message || "Fehler beim Speichern");
+        state.chefs = Array.isArray(data.chefs) ? data.chefs : newChefs;
+        // Apply renames in current shuffled order
+        for (const r of state.recipes) {
+          if (r.chef && Object.prototype.hasOwnProperty.call(renames, r.chef)) {
+            r.chef = renames[r.chef];
+          }
+        }
+      } else {
+        state.chefs = newChefs;
+        for (const r of state.recipes) {
+          if (r.chef && Object.prototype.hasOwnProperty.call(renames, r.chef)) {
+            r.chef = renames[r.chef];
+          }
+        }
+        localStorage.setItem("aroi_local_chefs", JSON.stringify(state.chefs));
+        localStorage.setItem("aroi_local_recipes", JSON.stringify(state.recipes));
+      }
+
+      if (state.chefFilter !== "all") {
+        if (Object.prototype.hasOwnProperty.call(renames, state.chefFilter)) {
+          state.chefFilter = renames[state.chefFilter];
+        } else if (!state.chefs.includes(state.chefFilter)) {
+          state.chefFilter = "all";
+        }
       }
     }
 
@@ -1926,6 +2258,8 @@
     // =========================================================================
     const MDI_LOCK_OUTLINE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,17C10.89,17 10,16.1 10,15C10,13.89 10.89,13 12,13A2,2 0 0,1 14,15A2,2 0 0,1 12,17M18,20V10H6V20H18M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10C4,8.89 4.89,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/></svg>`;
     const MDI_LOCK_OPEN_OUTLINE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18,20V10H6V20H18M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10A2,2 0 0,1 6,8H15V6A3,3 0 0,0 12,3A3,3 0 0,0 9,6H7A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,17A2,2 0 0,1 10,15A2,2 0 0,1 12,13A2,2 0 0,1 14,15A2,2 0 0,1 12,17Z"/></svg>`;
+    const MDI_ACCOUNT_OUTLINE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,6A2,2 0 0,0 10,8A2,2 0 0,0 12,10A2,2 0 0,0 14,8A2,2 0 0,0 12,6M12,13C14.67,13 20,14.33 20,17V20H4V17C4,14.33 9.33,13 12,13M12,14.9C9.03,14.9 5.9,16.36 5.9,17V18.1H18.1V17C18.1,16.36 14.97,14.9 12,14.9Z"/></svg>`;
+    const MDI_CHEF_HAT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5,1.5C10.73,1.5 9.17,2.67 8.67,4.37C8.14,4.13 7.57,4 7,4A4,4 0 0,0 3,8A4,4 0 0,0 6,11.87V19A2,2 0 0,0 8,21H17A2,2 0 0,0 19,19V11.87A4,4 0 0,0 22,8A4,4 0 0,0 18,4C17.43,4 16.86,4.13 16.33,4.37C15.83,2.67 14.27,1.5 12.5,1.5M12.5,3.5A2,2 0 0,1 14.5,5.5C14.5,5.96 14.34,6.41 14.05,6.77L15.65,7.38C16.22,6.5 17.07,6 18,6A2,2 0 0,1 20,8A2,2 0 0,1 18,10H17V15H8V10H7A2,2 0 0,1 5,8A2,2 0 0,1 7,6C7.93,6 8.78,6.5 9.35,7.38L10.95,6.77C10.66,6.41 10.5,5.96 10.5,5.5A2,2 0 0,1 12.5,3.5M8,17H17V19H8V17Z"/></svg>`;
 
     function openPinModal(showError = false) {
       const modal = document.getElementById("pinModal");
@@ -2049,7 +2383,215 @@
       }
     }
 
+    function getAllKnownChefs() {
+      const seen = new Set();
+      const out = [];
+      for (const c of state.chefs || []) {
+        const clean = (c || "").trim();
+        if (!clean || seen.has(clean.toLowerCase())) continue;
+        seen.add(clean.toLowerCase());
+        out.push(clean);
+      }
+      // Include any chef still referenced on a recipe so nothing becomes unfilterable
+      for (const r of state.recipes || []) {
+        const clean = (r.chef || "").trim();
+        if (!clean || seen.has(clean.toLowerCase())) continue;
+        seen.add(clean.toLowerCase());
+        out.push(clean);
+      }
+      return out;
+    }
+
+    function renderChefFilterUI() {
+      const btn = document.getElementById("chefFilterBtn");
+      const pop = document.getElementById("chefPopover");
+      if (!btn || !pop) return;
+
+      const isActive = state.chefFilter !== "all";
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-expanded", state.chefPopoverOpen ? "true" : "false");
+      btn.title = t().chefFilterTitle;
+
+      if (isActive) {
+        btn.innerHTML = `${MDI_ACCOUNT_OUTLINE}<span>${escapeHtml(state.chefFilter)}</span><span class="chef-filter-clear" id="chefFilterClear" title="${escapeHtml(t().chefAll)}">✕</span>`;
+        const clr = document.getElementById("chefFilterClear");
+        if (clr) {
+          clr.onclick = (e) => {
+            e.stopPropagation();
+            state.chefFilter = "all";
+            state.chefPopoverOpen = false;
+            renderPlayfulSubtitle();
+            renderHome();
+          };
+        }
+      } else {
+        btn.innerHTML = MDI_ACCOUNT_OUTLINE;
+      }
+
+      if (!state.chefPopoverOpen) {
+        pop.classList.add("hidden");
+        return;
+      }
+
+      const chefs = getAllKnownChefs();
+      const counts = {};
+      for (const r of state.recipes) {
+        const c = (r.chef || "").trim();
+        if (c) counts[c] = (counts[c] || 0) + 1;
+      }
+      const canEdit = !state.pinProtected || state.isUnlocked;
+
+      pop.innerHTML = `
+        <div class="chef-popover-title">${escapeHtml(t().chefFilterTitle)}</div>
+        <button type="button" class="chef-opt ${state.chefFilter === "all" ? "active" : ""}" data-chef="all">
+          <span class="chef-opt-left">${MDI_ACCOUNT_OUTLINE}<span>${escapeHtml(t().chefAll)}</span></span>
+          <span class="chef-count">${state.recipes.length}</span>
+        </button>
+        ${chefs.map((name) => `
+          <button type="button" class="chef-opt ${state.chefFilter === name ? "active" : ""}" data-chef="${escapeHtml(name)}">
+            <span class="chef-opt-left">${MDI_CHEF_HAT}<span>${escapeHtml(name)}</span></span>
+            <span class="chef-count">${counts[name] || 0}</span>
+          </button>
+        `).join("")}
+        ${canEdit ? `
+          <div class="chef-popover-footer">
+            <button type="button" class="btn btn-soft btn-sm" id="openChefsManagerFromPop" style="width:100%;">${escapeHtml(t().manageChefsBtn)}</button>
+          </div>
+        ` : ""}
+      `;
+      pop.classList.remove("hidden");
+
+      pop.querySelectorAll(".chef-opt").forEach((opt) => {
+        opt.onclick = () => {
+          state.chefFilter = opt.dataset.chef;
+          state.chefPopoverOpen = false;
+          renderPlayfulSubtitle();
+          renderHome();
+        };
+      });
+
+      const mgrBtn = document.getElementById("openChefsManagerFromPop");
+      if (mgrBtn) {
+        mgrBtn.onclick = () => {
+          state.chefPopoverOpen = false;
+          renderChefFilterUI();
+          openChefsManagerModal();
+        };
+      }
+    }
+
+    function openChefsManagerModal(onSavedCallback = null) {
+      const modal = document.getElementById("chefsModal");
+      // Track original name per entry so renames update existing recipes automatically
+      let items = (state.chefs || []).map((name) => ({ orig: name, name }));
+
+      function renderChefsModal() {
+        modal.innerHTML = `
+          <div class="modal" style="max-width:460px;">
+            <div class="modal-header">
+              <h2 class="modal-title">${escapeHtml(t().manageChefsTitle)}</h2>
+              <button class="icon-btn" id="closeChefsModalBtn">✕</button>
+            </div>
+            <p style="font-size:13.5px; color:var(--muted); margin-top:0; margin-bottom:14px;">${escapeHtml(t().manageChefsDesc)}</p>
+
+            <div id="chefsEditList">
+              ${items.map((it, idx) => `
+                <div class="chef-manage-row" data-cidx="${idx}">
+                  <span style="color:var(--lavender-text); display:inline-flex;">${MDI_CHEF_HAT}</span>
+                  <input type="text" class="cm-input" value="${escapeHtml(it.name)}" maxlength="40" />
+                  <button type="button" class="icon-btn cm-del" title="${escapeHtml(t().delete)}" style="width:32px;height:32px;font-size:13px;">✕</button>
+                </div>
+              `).join("")}
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <input type="text" id="newChefNameInput" placeholder="${escapeHtml(t().addChefPlaceholder)}" maxlength="40"
+                     style="flex:1; padding:9px 12px; border-radius:999px; border:1.5px solid var(--border); background:#FFFDFB;" />
+              <button type="button" class="btn btn-soft btn-sm" id="addNewChefBtn">${escapeHtml(t().addChefBtn)}</button>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px; padding-top:12px; border-top:1px solid var(--border);">
+              <button type="button" class="btn btn-soft" id="cancelChefsBtn">${escapeHtml(t().close)}</button>
+              <button type="button" class="btn btn-primary" id="saveChefsBtn">${escapeHtml(t().saveBtn)}</button>
+            </div>
+          </div>
+        `;
+        modal.classList.remove("hidden");
+
+        const close = () => modal.classList.add("hidden");
+        document.getElementById("closeChefsModalBtn").onclick = close;
+        document.getElementById("cancelChefsBtn").onclick = close;
+        modal.onclick = (e) => { if (e.target === modal) close(); };
+
+        modal.querySelectorAll(".chef-manage-row").forEach((row) => {
+          const idx = Number(row.dataset.cidx);
+          row.querySelector(".cm-input").oninput = (e) => {
+            items[idx].name = e.target.value;
+          };
+          row.querySelector(".cm-del").onclick = () => {
+            items.splice(idx, 1);
+            renderChefsModal();
+          };
+        });
+
+        const addNew = () => {
+          const inp = document.getElementById("newChefNameInput");
+          const val = (inp.value || "").trim();
+          if (!val) return;
+          if (!items.some((x) => x.name.trim().toLowerCase() === val.toLowerCase())) {
+            items.push({ orig: null, name: val });
+          }
+          renderChefsModal();
+          const inp2 = document.getElementById("newChefNameInput");
+          if (inp2) inp2.focus();
+        };
+
+        document.getElementById("addNewChefBtn").onclick = addNew;
+        document.getElementById("newChefNameInput").onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addNew();
+          }
+        };
+
+        document.getElementById("saveChefsBtn").onclick = async () => {
+          const btn = document.getElementById("saveChefsBtn");
+          btn.disabled = true;
+          btn.innerHTML = `<span class="spinner"></span> ${escapeHtml(t().saving)}`;
+          try {
+            const seen = new Set();
+            const cleanChefs = [];
+            const renames = {};
+            for (const it of items) {
+              const nm = (it.name || "").trim();
+              if (!nm) continue;
+              const key = nm.toLowerCase();
+              if (!seen.has(key)) {
+                seen.add(key);
+                cleanChefs.push(nm);
+              }
+              if (it.orig && it.orig !== nm) {
+                renames[it.orig] = nm;
+              }
+            }
+            await saveChefsToStore(cleanChefs, renames);
+            modal.classList.add("hidden");
+            showToast(t().chefsSavedToast);
+            if (typeof onSavedCallback === "function") onSavedCallback(renames);
+            render(false);
+          } catch (err) {
+            alert(err.message);
+            btn.disabled = false;
+            btn.textContent = t().saveBtn;
+          }
+        };
+      }
+
+      renderChefsModal();
+    }
+
     function renderHome() {
+      renderChefFilterUI();
       const cats = ["all", "baking", "main", "thai", "breakfast", "snacks"];
       const chipsEl = document.getElementById("categoryChips");
       chipsEl.innerHTML = cats
@@ -2069,9 +2611,11 @@
       const terms = normalizeSearchText(state.search).split(/\s+/).filter(Boolean);
       const filtered = state.recipes.filter((r) => {
         if (state.category !== "all" && r.category !== state.category) return false;
+        if (state.chefFilter !== "all" && (r.chef || "").trim() !== state.chefFilter) return false;
         if (!terms.length) return true;
         const catLabels = [I18N.de[r.category], I18N.en[r.category], I18N.th[r.category], r.category];
         const hay = normalizeSearchText([
+          r.chef || "",
           r.title?.de, r.title?.en, r.title?.th,
           r.subtitle?.de, r.subtitle?.en, r.subtitle?.th,
           ...catLabels,
@@ -2102,6 +2646,7 @@
               <h3 class="card-title">${escapeHtml(tr(r.title))}</h3>
               <p class="card-sub">${escapeHtml(tr(r.subtitle))}</p>
               <div class="card-meta">
+                ${r.chef ? `<span class="chef-pill">${MDI_CHEF_HAT}<span>${escapeHtml(r.chef)}</span></span>` : ""}
                 ${totalMin ? `<span class="meta-pill">⏱️ ${totalMin} ${escapeHtml(t().min)}</span>` : ""}
                 <span class="meta-pill">🍽️ ${r.servings || 4} ${escapeHtml(tr(r.servingsUnit))}</span>
                 ${kidCount ? `<span class="meta-pill" style="background:var(--mint-bg); color:var(--mint-text);">👩‍🍳 ${kidCount}</span>` : ""}
@@ -2160,6 +2705,14 @@
 
           <div class="detail-header">
             <h1 class="detail-title">${escapeHtml(tr(recipe.title))}</h1>
+            ${recipe.chef ? `
+              <div class="detail-chef-row">
+                <button type="button" class="detail-chef-badge" id="detailChefBadge" title="${escapeHtml(t().chefFilterTitle)}">
+                  ${MDI_CHEF_HAT}
+                  <span>${escapeHtml(t().chefBy)} ${escapeHtml(recipe.chef)}</span>
+                </button>
+              </div>
+            ` : ""}
             ${tr(recipe.subtitle) ? `<p class="detail-sub">${escapeHtml(tr(recipe.subtitle))}</p>` : ""}
 
             <div class="stats-strip">
@@ -2258,6 +2811,14 @@
         state.activeRecipeId = null;
         render(true);
       };
+      const detailChefEl = document.getElementById("detailChefBadge");
+      if (detailChefEl) {
+        detailChefEl.onclick = () => {
+          state.chefFilter = recipe.chef;
+          state.activeRecipeId = null;
+          render(true);
+        };
+      }
       document.getElementById("printBtn").onclick = () => window.print();
       document.getElementById("startCookBtn").onclick = () => openCookMode(recipe);
       const editBtnEl = document.getElementById("editRecipeBtn");
@@ -2472,6 +3033,7 @@
 
     function normalizeDraft(r) {
       const d = structuredClone(r);
+      d.chef = (d.chef || "").toString().trim();
       d.title = ensureLangObj(d.title);
       d.subtitle = ensureLangObj(d.subtitle);
       d.servingsUnit = ensureLangObj(d.servingsUnit);
@@ -2524,6 +3086,7 @@
         if (g("fTitleTh")) draft.title.th = g("fTitleTh").value;
         if (g("fSubtitle")) draft.subtitle[editLang] = g("fSubtitle").value;
         if (g("fServingsUnit")) draft.servingsUnit[editLang] = g("fServingsUnit").value;
+        if (g("fChef")) draft.chef = g("fChef").value;
         if (g("fCategory")) draft.category = g("fCategory").value;
         if (g("fPrep")) draft.prepMinutes = Number(g("fPrep").value) || 0;
         if (g("fCook")) draft.cookMinutes = Number(g("fCook").value) || 0;
@@ -2568,8 +3131,20 @@
                 </div>
               </div>
 
-              <!-- Meta numbers -->
-              <div class="row-3">
+              <!-- Chef & Category -->
+              <div class="row-2">
+                <div class="field">
+                  <label>${escapeHtml(t().chefLabel)}</label>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <select id="fChef" style="flex:1;">
+                      <option value="">${escapeHtml(t().chefNone)}</option>
+                      ${[...new Set([...(state.chefs || []), ...(draft.chef ? [draft.chef] : [])])].map((c) => `
+                        <option value="${escapeHtml(c)}" ${draft.chef === c ? "selected" : ""}>${escapeHtml(c)}</option>
+                      `).join("")}
+                    </select>
+                    <button type="button" class="icon-btn" id="editChefsFromFormBtn" title="${escapeHtml(t().manageChefsTitle)}" style="width:38px;height:38px;border-radius:12px;">✏️</button>
+                  </div>
+                </div>
                 <div class="field">
                   <label>Kategorie</label>
                   <select id="fCategory">
@@ -2578,6 +3153,10 @@
                     `).join("")}
                   </select>
                 </div>
+              </div>
+
+              <!-- Meta numbers -->
+              <div class="row-3">
                 <div class="field">
                   <label>${escapeHtml(t().prepTime)} (${escapeHtml(t().min)})</label>
                   <input type="number" id="fPrep" value="${draft.prepMinutes || 0}" />
@@ -2586,9 +3165,13 @@
                   <label>${escapeHtml(t().cookTime)} (${escapeHtml(t().min)})</label>
                   <input type="number" id="fCook" value="${draft.cookMinutes || 0}" />
                 </div>
+                <div class="field">
+                  <label>${escapeHtml(t().ovenTemp)}</label>
+                  <input id="fOven" value="${escapeHtml(draft.ovenTemp || "")}" placeholder="z.B. 180°C" />
+                </div>
               </div>
 
-              <div class="row-3">
+              <div class="row-2">
                 <div class="field">
                   <label>${escapeHtml(t().yield)}</label>
                   <input type="number" id="fServings" value="${draft.servings || 4}" />
@@ -2596,10 +3179,6 @@
                 <div class="field">
                   <label>${escapeHtml(t().yieldUnit)} (${editLang.toUpperCase()})</label>
                   <input id="fServingsUnit" value="${escapeHtml(draft.servingsUnit[editLang] || "")}" />
-                </div>
-                <div class="field">
-                  <label>${escapeHtml(t().ovenTemp)}</label>
-                  <input id="fOven" value="${escapeHtml(draft.ovenTemp || "")}" placeholder="z.B. 180°C" />
                 </div>
               </div>
 
@@ -2805,6 +3384,18 @@
 
         // ---- Bindings for Edit/Review Mode ----
         document.getElementById("cancelDraftBtn").onclick = () => closeModalAndCleanup();
+        const editChefsBtn = document.getElementById("editChefsFromFormBtn");
+        if (editChefsBtn) {
+          editChefsBtn.onclick = () => {
+            syncTopFieldsToDraft();
+            openChefsManagerModal((renames) => {
+              if (draft.chef && renames && Object.prototype.hasOwnProperty.call(renames, draft.chef)) {
+                draft.chef = renames[draft.chef];
+              }
+              renderModal();
+            });
+          };
+        }
 
         // Switch editor language tab (DE / EN / TH) without losing inputs
         modal.querySelectorAll(".edit-lang-btn").forEach((btn) => {
@@ -3107,6 +3698,21 @@
       searchInputEl.focus();
       renderHome();
     };
+
+    document.getElementById("chefFilterBtn").onclick = (e) => {
+      e.stopPropagation();
+      state.chefPopoverOpen = !state.chefPopoverOpen;
+      renderChefFilterUI();
+    };
+
+    document.addEventListener("click", (e) => {
+      if (!state.chefPopoverOpen) return;
+      const wrap = document.getElementById("chefFilterWrap");
+      if (wrap && !wrap.contains(e.target)) {
+        state.chefPopoverOpen = false;
+        renderChefFilterUI();
+      }
+    });
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.onclick = () => {

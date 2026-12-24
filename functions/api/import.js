@@ -313,6 +313,7 @@ ${extractedText}`;
 
     const recipe = {
       id: `${(parsed.id || "recipe").toLowerCase().replace(/[^a-z0-9-]/g, "-")}-${Date.now().toString(36).slice(-4)}`,
+      chef: "",
       category: parsed.category || "main",
       image: candidateImages[0] || "",
       stepImages: [],

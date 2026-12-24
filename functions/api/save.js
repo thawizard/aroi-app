@@ -5,6 +5,7 @@ import {
   deleteFileFromGitHub,
   fetchRecipesFromGitHub,
   jsonResponse,
+  normalizeChefs,
 } from "./_helpers.js";
 
 function sanitizeRecipe(r) {
@@ -25,6 +26,7 @@ function sanitizeRecipe(r) {
 
   return {
     id,
+    chef: (r.chef || "").toString().trim().slice(0, 40),
     category: ["baking", "main", "thai", "breakfast", "snacks"].includes(r.category)
       ? r.category
       : "main",
@@ -144,7 +146,7 @@ export async function onRequestPost(context) {
     const deletedImages = await cleanupOrphanImages(env, oldImagePaths, updated.recipes);
 
     return jsonResponse(
-      { ok: true, recipe, recipes: updated.recipes, deletedImages },
+      { ok: true, recipe, chefs: normalizeChefs(updated.chefs), recipes: updated.recipes, deletedImages },
       200,
       pinCheck.setCookie ? { "Set-Cookie": pinCheck.setCookie } : {}
     );
